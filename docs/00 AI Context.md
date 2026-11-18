@@ -54,7 +54,7 @@ Akses dibatasi dekorator `super_admin_required` / `trainer_required`
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate && python manage.py seed_demo && python manage.py runserver
-Akun demo: lihat README (hanya untuk dev).
+Akun demo: lihat README (hanya untuk dev). `seed_demo --reset` menghapus data demo lama; data manpower bawaan anonim (repo publik), jangan commit data karyawan asli.
 
 ## Hal yang perlu dicek / utang teknis
 - `accounts/views.py` & `master/views.py`: ada `show_form =show_form =` (duplikat, tidak berbahaya).

@@ -7,7 +7,8 @@ Implementasi wireframe + activity diagram **STA** (UC-01 s.d. UC-13) menggunakan
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 python manage.py migrate
-python manage.py seed_demo          # data contoh (opsional, aman diulang)
+python manage.py seed_demo          # akun + master proses + data manpower (opsional, aman diulang)
+python manage.py seed_demo --reset  # hapus data demo lama (trainee, capaian, sertifikat, manpower, proses) lalu isi ulang
 python manage.py runserver
 ```
 Buka http://127.0.0.1:8000 .
@@ -17,6 +18,8 @@ Buka http://127.0.0.1:8000 .
 | Super Admin | `superadmin` | `admin12345` |
 | Trainer | `trainer_dedi` / `trainer_sari` | `trainer12345` |
 | Trainer nonaktif (uji login ditolak) | `trainer_budi` | `trainer12345` |
+
+> Data manpower bawaan (`training/seed_data/manpower.csv`) **sudah dianonimkan** (nama, Emp No., dan supervisor palsu) karena repo ini publik. Untuk data asli secara lokal: `python manage.py seed_demo --reset --manpower <MP_Loading.xlsx>` (sheet `MP`, hanya section Haemo). Jangan commit file asli.
 
 > Akun demo hanya untuk pengembangan. Ganti semua password dan `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=0` dan `DJANGO_ALLOWED_HOSTS` di produksi.
 

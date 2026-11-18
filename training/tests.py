@@ -1,9 +1,13 @@
+from io import StringIO
 from unittest import mock
 
+from django.core.management import call_command
 from django.test import TestCase
 from django.urls import reverse
 
 from accounts.models import AuditLog
+from ai_parser.models import Manpower
+from master.models import Proses
 from training.ai_parser import parse_manpower
 from training.factories import add_capaian, make_admin, make_master, make_trainee, make_trainer
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
@@ -180,3 +184,35 @@ class PenelusuranListTests(Base):
 
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(reverse("training:trainee_shift_update", args=[self.a.pk])).status_code, 405)
+
+
+
+class SeedDemoTests(TestCase):
+    def seed(self, *args):
+        call_command("seed_demo", *args, stdout=StringIO())
+
+    def test_seed_mengisi_manpower_dan_master_proses(self):
+        self.seed()
+        self.assertEqual(Proses.objects.count(), 29)
+        self.assertEqual(Manpower.objects.count(), 583)
+        self.assertEqual(Trainee.objects.count(), 0)
+        self.assertEqual(Capaian.objects.count(), 0)
+        self.assertEqual(Sertifikat.objects.count(), 0)
+        self.assertFalse(Proses.objects.filter(kode__startswith="PRC-").exists())
+        coiling = Proses.objects.get(nama="Coiling")
+        self.assertEqual((coiling.target_harian, coiling.durasi_maks_hari), (2000, 90))
+
+    def test_seed_aman_diulang(self):
+        self.seed()
+        self.seed()
+        self.assertEqual(Proses.objects.count(), 29)
+        self.assertEqual(Manpower.objects.count(), 583)
+
+    def test_reset_menghapus_data_demo_lama(self):
+        _, _, proses = make_master()
+        t = make_trainee("TR-0142", "Andi Pratama")
+        add_capaian(t, proses["PRC-001"], [100])
+        self.seed("--reset")
+        self.assertEqual(Trainee.objects.count(), 0)
+        self.assertEqual(Capaian.objects.count(), 0)
+        self.assertEqual(Proses.objects.count(), 29)

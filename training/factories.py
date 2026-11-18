@@ -19,11 +19,16 @@ def make_trainer(username="trainer_dedi", password="trainer12345", active=True, 
                                     emp_no="EM-0001" if username == "trainer_dedi" else None)
 
 
-def make_master():
+def make_shift_lini():
     shifts = {k: Shift.objects.get_or_create(kode=k, defaults={"nama": n})[0]
               for k, n in {"3x2": "Shift 3x2", "A": "Shift A (pagi)", "B": "Shift B (siang)", "C": "Shift C (malam)"}.items()}
     linis = {n: Lini.objects.get_or_create(nama=n, defaults={"lokasi": l})[0]
              for n, l in {"Line 1": "Gedung A Lt.1", "Line 2": "Gedung A Lt.2", "Line 3": "Gedung B Lt.1"}.items()}
+    return shifts, linis
+
+
+def make_master():
+    shifts, linis = make_shift_lini()
     proses = {k: Proses.objects.get_or_create(kode=k, defaults={"nama": n, "target_harian": t, "durasi_maks_hari": d})[0]
               for k, (n, t, d) in {"PRC-001": ("Assembly A", 120, 14), "PRC-002": ("Assembly B", 100, 14),
                                    "PRC-003": ("Inspeksi", 200, 10), "PRC-004": ("Packing", 300, 7),

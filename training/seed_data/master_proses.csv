@@ -1,0 +1,30 @@
+kode_proses,nama_proses,area,kategori,satuan,target_output_per_hari,jam_kerja_per_hari,target_output_per_jam,durasi_training,durasi_hari_kerja,durasi_maks_hari,jendela_kualifikasi_hari,estimasi_hari_capai_target,max_reject_rate_persen,sampling_persen,max_undetected_reject,report_writing_wajib,sumber
+P11,Capping B (Assy. Bowl w/Cover),WIP,Assembly,pcs,13216,8,1652,2 minggu,10,14,2,9,2.0,0,,Tidak,Training log contoh
+P12,Ass. Tube Cap Double,WIP,Assembly,pcs,4500,8,562,1 bulan,22,30,5,16,2.0,0,,Tidak,Dummy
+P13,Ass. Tube Cap Single,WIP,Assembly,pcs,5000,8,625,1 bulan,22,30,5,15,2.0,0,,Tidak,Dummy
+P14,Manual DPM,WIP,Assembly,pcs,2500,8,312,1 bulan,22,30,5,17,2.0,0,,Tidak,Dummy
+P15,Vacuum MC (Stasiun #1-#6),WIP,Operator Mesin,pcs,6000,8,750,1 bulan,22,30,5,12,1.5,0,,Tidak,Dummy
+P16,Auto DPM Machine,WIP,Operator Mesin,pcs,9000,8,1125,1 bulan,22,30,5,12,1.5,0,,Tidak,Dummy
+P17,Auto Pump Tube MC (#1-#2),WIP,Operator Mesin,pcs,8000,8,1000,1 bulan,22,30,5,12,1.5,0,,Tidak,Dummy
+P18,Auto SP & Needle,WIP,Operator Mesin,pcs,7500,8,938,1 bulan,22,30,5,13,1.5,0,,Tidak,Dummy
+P19,OMO,WIP,Operator Mesin,pcs,3000,8,375,1 bulan,22,30,5,14,1.5,0,,Tidak,Dummy
+P20,Inspection (WIP),WIP,Inspection,pcs,8000,8,1000,2 bulan,44,60,5,30,0.0,10,0,Ya,Dummy
+P21,Sorting Blood,WIP,Inspection,pcs,7000,8,875,1 bulan,22,30,5,15,0.0,10,0,Ya,Dummy
+P22,JMS Pack,WIP,Packing,pcs,6000,8,750,2 minggu,10,14,2,7,1.0,0,,Tidak,Dummy
+P23,Packing Boy,WIP,Pendukung,box,120,8,15,2 minggu,10,14,2,5,0.0,0,,Tidak,Dummy
+P24,Logistic,WIP,Pendukung,trolley,80,8,10,2 minggu,10,14,2,5,0.0,0,,Tidak,Dummy
+P30,Coiling,Line,Assembly,pcs,2000,8,250,3 bulan,66,90,5,45,2.0,0,,Tidak,Training log contoh
+P31,Assembly SP,Line,Assembly,pcs,1800,8,225,2 bulan,44,60,5,28,2.0,0,,Tidak,Dummy
+P32,Assembly Pump Stopper,Line,Assembly,pcs,1600,8,200,2 bulan,44,60,5,28,2.0,0,,Tidak,Dummy
+P33,Assembly Needle,Line,Assembly,pcs,1500,8,188,3 bulan,66,90,5,40,2.0,0,,Tidak,Dummy
+P34,Assembly Chamber,Line,Assembly,pcs,1400,8,175,2 bulan,44,60,5,30,2.0,0,,Tidak,Dummy
+P35,Assembly DPM,Line,Assembly,pcs,1500,8,188,2 bulan,44,60,5,28,2.0,0,,Tidak,Dummy
+P36,Rolling Blood Filter,Line,Assembly,pcs,1800,8,225,2 bulan,44,60,5,26,2.0,0,,Tidak,Dummy
+P37,Sealing,Line,Operator Mesin,pcs,2200,8,275,1 bulan,22,30,5,14,1.5,0,,Tidak,Dummy
+P38,Vacuum Chamber,Line,Operator Mesin,pcs,2500,8,312,1 bulan,22,30,5,13,1.5,0,,Tidak,Dummy
+P40,1st Inspection,Line,Inspection,pcs,2400,8,300,1 bulan,22,30,5,16,0.0,10,0,Ya,Dummy
+P41,2nd Inspection,Line & WIP,Inspection,pcs,2400,8,300,1 bulan,22,30,5,16,0.0,10,0,Ya,Dummy
+P42,Inspect 1st Station,Line,Inspection,pcs,2400,8,300,1 bulan,22,30,5,16,0.0,10,0,Ya,Dummy
+P43,Inspect 2nd Station,Line,Inspection,pcs,2400,8,300,1 bulan,22,30,5,16,0.0,10,0,Ya,Dummy
+P44,Final Inspection,Line,Inspection,pcs,2500,8,312,2 bulan,44,60,5,28,0.0,10,0,Ya,Dummy
+P45,Packing,Line,Packing,pcs,2600,8,325,2 minggu,10,14,2,7,1.0,0,,Tidak,Dummy

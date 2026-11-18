@@ -23,3 +23,8 @@
 ## 2026-11-10
 - Perbaikan pembacaan DOC (tanggal masuk karyawan baru): sebelumnya hanya kalimat persis "shall join <Bulan> <tgl> <tahun>" yang dikenali, sehingga "shall join **on** ...", "Date of commencement: 06/08/2026", "Tanggal masuk: 6 Agustus 2026", dll. menghasilkan DOC kosong. Kini `extract_join_date_from_text` membaca banyak frasa dan format (Inggris/Indonesia, angka, ISO), mencari di paragraf dan tabel, mendukung kolom DOC per baris, dan memakai AI (`find_join_date_with_ai`) bila aturan gagal dan `ANTHROPIC_API_KEY` ada.
 - DOC otomatis dari keterangan "New Recruitment": jika kalimat join/DOC tidak ada, tanggal diambil dari Subject (mis. "New Recruitment on September 03rd 2026"). Diuji dengan Format_to_Section_03_September_2026.docx.
+
+## 2026-11-18
+- `seed_demo` ditulis ulang: data demo lama (8 trainee, capaian, sertifikat, 5 proses `PRC-001..005`, dan Audit Log contoh) dihapus. Kini mengisi akun, master Shift/Lini, **29 master proses** dari `training/seed_data/master_proses.csv` (durasi dalam hari kalender: 2 minggu=14, 1 bulan=30, 2 bulan=60, 3 bulan=90), dan **583 manpower Haemo (2700)** dari `training/seed_data/manpower.csv`.
+- Data manpower bawaan dianonimkan (nama, Emp No., supervisor palsu; struktur, shift, status, DOC, remarks tetap) karena repo publik. Opsi baru: `--reset` (hapus data demo lama, Audit Log tidak ikut dihapus) dan `--manpower FILE` (.csv atau .xlsx Manpower Loading, untuk data asli secara lokal), `--proses FILE`.
+- `training/factories.py`: `make_shift_lini()` dipisah dari `make_master()` (perilaku `make_master` tidak berubah, dipakai tes). Tes baru `SeedDemoTests`. Tidak ada migrasi baru.
