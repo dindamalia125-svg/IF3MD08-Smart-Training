@@ -8,7 +8,8 @@ python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\
 pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_demo          # akun + master proses + data manpower (opsional, aman diulang)
-python manage.py seed_demo --reset  # hapus data demo lama (trainee, capaian, sertifikat, manpower, proses) lalu isi ulang
+python manage.py seed_demo --reset  # hapus data lama (trainee, capaian, sertifikat, manpower, proses, shift, lini) lalu isi ulang
+python manage.py seed_demo --tanpa-akun   # isi data saja, tanpa membuat akun demo (akun sendiri tidak ditimpa)
 python manage.py runserver
 ```
 Buka http://127.0.0.1:8000 .
@@ -19,7 +20,7 @@ Buka http://127.0.0.1:8000 .
 | Trainer | `trainer_dedi` / `trainer_sari` | `trainer12345` |
 | Trainer nonaktif (uji login ditolak) | `trainer_budi` | `trainer12345` |
 
-> Data manpower bawaan (`training/seed_data/manpower.csv`) **sudah dianonimkan** (nama, Emp No., dan supervisor palsu) karena repo ini publik. Untuk data asli secara lokal: `python manage.py seed_demo --reset --manpower <MP_Loading.xlsx>` (sheet `MP`, hanya section Haemo). Jangan commit file asli.
+> Data manpower bawaan (`training/seed_data/manpower.csv`) **sudah dianonimkan** (nama, Emp No., dan supervisor palsu) karena repo ini publik. Untuk data asli secara lokal: `python manage.py seed_demo --reset --tanpa-akun --manpower <MP_Loading.xlsx>` (sheet `MP`, hanya section Haemo). Supervisor tiap karyawan otomatis disamakan dengan supervisor shift-nya, dan nilai shift diseragamkan dengan kode master Shift (mis. `A (7to7) SHIFT` menjadi `A(7to7)`). Jangan commit file asli.
 
 > Akun demo hanya untuk pengembangan. Ganti semua password dan `DJANGO_SECRET_KEY`, set `DJANGO_DEBUG=0` dan `DJANGO_ALLOWED_HOSTS` di produksi.
 

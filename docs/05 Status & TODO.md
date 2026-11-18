@@ -4,6 +4,7 @@
 - (kosong)
 
 ## Selesai
+- Seed: master Shift (6 kode dari Manpower Loading) dan Lini (Line 1-3, WIP) mengikuti manpower loading; supervisor manpower disamakan dengan supervisor shift-nya (`sesuaikan_supervisor`); opsi `--tanpa-akun`
 - Seed demo diganti: data trainee/capaian/sertifikat contoh dihapus; `seed_demo` kini mengisi 29 master proses (`training/seed_data/master_proses.csv`) dan 583 manpower Haemo anonim (`manpower.csv`), opsi `--reset` dan `--manpower` (tes `SeedDemoTests`)
 - Input Manpower (AI): area drag & drop file Word/PDF (`partials/dropzone.html`, `static/js/dropzone.js`); dokumen diparsing, dipisah per Sect/Dept, dan hanya 2700 / Haemo yang diimpor setelah konfirmasi preview
 - AI Parser upload Word (`/manpower/upload/`): AI hanya membantu mengenali header, validasi tetap aturan deterministik, simpan hanya setelah konfirmasi preview (tes `ai_parser`)

@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from accounts.models import AuditLog
 from ai_parser.models import Manpower
-from master.models import Proses
+from master.models import Lini, Proses, Shift
 from training.ai_parser import parse_manpower
 from training.factories import add_capaian, make_admin, make_master, make_trainee, make_trainer
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
@@ -199,6 +199,27 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Capaian.objects.count(), 0)
         self.assertEqual(Sertifikat.objects.count(), 0)
         self.assertFalse(Proses.objects.filter(kode__startswith="PRC-").exists())
+        self.assertEqual(sorted(Lini.objects.values_list("nama", flat=True)), ["Line 1", "Line 2", "Line 3", "WIP"])
+        self.assertEqual(sorted(Shift.objects.values_list("kode", flat=True)),
+                         sorted(["A(3X2)", "B(3X2)", "C(3X2)", "A(7to7)", "B(7to7)", "N"]))
+        # shift di manpower harus berupa kode master Shift (halaman Manpower menolak nilai lain)
+        self.assertEqual(set(Manpower.objects.values_list("shift", flat=True)), set(Shift.objects.values_list("kode", flat=True)))
+
+    def test_supervisor_mengikuti_shift(self):
+        self.seed()
+        for huruf in "ABCN":
+            spv = set(Manpower.objects.filter(shift__startswith=huruf)
+                      .exclude(position__in=["Supervisor", "Ass. Supervisor", "Section Head", "Division Head"])
+                      .values_list("supervisor", flat=True))
+            self.assertEqual(len(spv), 1, f"shift {huruf} punya lebih dari satu supervisor: {spv}")
+
+    def test_tanpa_akun_dan_akun_lama_tidak_ditimpa(self):
+        from accounts.models import User
+        User.objects.create_user(username="superadmin", password="rahasia-saya", role=User.Role.SUPER_ADMIN)
+        self.seed("--tanpa-akun")
+        self.assertFalse(User.objects.filter(username="trainer_dedi").exists())
+        self.seed()  # tanpa flag: akun yang sudah ada tidak ditimpa passwordnya
+        self.assertTrue(User.objects.get(username="superadmin").check_password("rahasia-saya"))
         coiling = Proses.objects.get(nama="Coiling")
         self.assertEqual((coiling.target_harian, coiling.durasi_maks_hari), (2000, 90))
 
@@ -216,3 +237,4 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Trainee.objects.count(), 0)
         self.assertEqual(Capaian.objects.count(), 0)
         self.assertEqual(Proses.objects.count(), 29)
+        self.assertFalse(Shift.objects.filter(kode="3x2").exists())
