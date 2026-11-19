@@ -11,8 +11,9 @@ Bahasa UI, nama model, dan nama field: **Bahasa Indonesia**.
 ## Stack
 Django 5.2, SQLite, reportlab (PDF), openpyxl (Excel), python-docx,
 Chart.js via CDN. Tanpa DRF/JS framework; template server-side.
-AI: Anthropic API dipanggil lewat `urllib` (bukan SDK) di `training/ai_parser.py`,
-model dari env `ANTHROPIC_MODEL`. Tanpa API key → fallback parser regex.
+AI: scikit-learn (model sendiri, tanpa API pihak ketiga). Klasifikasi header di `ai_parser/ml/`
+(`header_dataset.py`, `header_model.py`), latih ulang: `python manage.py latih_model_header`.
+Jangan menambah panggilan ke layanan AI eksternal (keputusan 2026-11-20).
 
 ## Aktor & peran
 - `SUPER_ADMIN`: master data, akun trainer, audit log, dashboard analitik.

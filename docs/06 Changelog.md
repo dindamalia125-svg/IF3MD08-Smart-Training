@@ -31,3 +31,9 @@
 - `seed_demo`: master Shift kini 6 kode sesuai Manpower Loading (`A(3X2)`, `B(3X2)`, `C(3X2)`, `A(7to7)`, `B(7to7)`, `N`) dan master Lini `Line 1-3` + `WIP` (`training/seed_data/master_shift.csv`, `master_lini.csv`). Nilai shift manpower diseragamkan dengan kode itu (halaman Manpower hanya menerima kode master Shift).
 - Supervisor manpower disesuaikan dengan supervisor dominan tiap shift (A/B/C/N); baris atasan (Supervisor s.d. Division Head) tidak diubah. Berlaku untuk CSV bawaan maupun file `--manpower` (16 baris diubah pada data contoh).
 - Opsi baru `--tanpa-akun`. Akun demo yang sudah ada tidak lagi ditimpa passwordnya saat seed diulang. `--reset` kini juga menghapus Shift dan Lini.
+
+## 2026-11-20
+- **AI tanpa API pihak ketiga.** `ai_parser/header_ai.py` (Anthropic API) dihapus. Pemetaan header kolom dokumen recruitment kini memakai model scikit-learn sendiri: `ai_parser/ml/header_dataset.py` (dataset sintetis 4.940 sampel, 10 kelas termasuk `abaikan`) dan `ai_parser/ml/header_model.py` (TF-IDF n-gram karakter 2-4 + Logistic Regression, ambang probabilitas 0,45).
+- Perintah baru `python manage.py latih_model_header`: evaluasi per frasa dasar (frasa uji tidak dilihat saat latih), lalu simpan model (`artefak/model_header.joblib`, tidak di-commit), dataset (`dataset_header.csv`), dan laporan (`evaluasi_model_header.md/.json`). Hasil: akurasi 79,6% / F1 makro 0,784 vs baseline kamus alias 35,2% / 0,289.
+- Dihapus: pembacaan dokumen tanpa tabel oleh AI, pencarian tanggal DOC oleh AI, dan parsing teks tempel oleh Claude (`training/ai_parser.py` kini aturan saja). `parse_docx` tidak lagi menerima `ai_extractor`/`ai_date`. `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` dihapus dari settings.
+- `requirements.txt`: tambah `scikit-learn>=1.3`. Tes AI tiruan diganti `HeaderModelTests` (model sungguhan, dipastikan tanpa panggilan jaringan). Tidak ada migrasi baru.

@@ -9,3 +9,6 @@ staticfiles/
 logs/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Model ML hasil latih (dibuat ulang dengan: python manage.py latih_model_header)
+ai_parser/ml/artefak/*.joblib

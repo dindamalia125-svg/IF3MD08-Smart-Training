@@ -1,15 +1,14 @@
 import io
 import json
 from unittest import mock
-from urllib.error import URLError
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from docx import Document
 
 from accounts.models import AuditLog
-from ai_parser import header_ai
+from ai_parser.ml import header_model
 from ai_parser.forms import DocumentUploadForm
 from ai_parser.models import Manpower
 from ai_parser.pdf_parser import parse_pdf
@@ -253,28 +252,34 @@ class ValidateRecordTests(SimpleTestCase):
             self.assertTrue(any(text in x for x in reasons), (change, reasons))
 
 
-class HeaderAiTests(SimpleTestCase):
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_no_key_returns_empty(self):
-        with mock.patch.object(header_ai, "_call_claude") as call:
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-            call.assert_not_called()
+class HeaderModelTests(SimpleTestCase):
+    """Model ML klasifikasi header (scikit-learn), tanpa panggilan ke layanan AI mana pun."""
 
-    @override_settings(ANTHROPIC_API_KEY="test-key")
-    def test_valid_response_filtered(self):
-        raw = '```json\n{"1": "employee_number", "2": "bukan_field", "9": "employee_name", "x": "shift"}\n```'
-        with mock.patch.object(header_ai, "_call_claude", return_value=header_ai.re.sub(r"^```(?:json)?|```$", "", raw, flags=header_ai.re.M).strip()):
-            self.assertEqual(header_ai.map_headers_with_ai(["No", "Nomor", "Nama"]), {1: "employee_number"})
+    def test_maps_unseen_header_variants(self):
+        labels = ["S/N", "Badge No.", "Employe Nmae", "Dept/Sect", "Shift", "Designation", "Emp Status",
+                  "Replacement", "Join Dt"]
+        self.assertEqual(header_model.map_headers(labels), {
+            1: "employee_number", 2: "employee_name", 3: "department", 4: "shift", 5: "position",
+            6: "status", 7: "remarks", 8: "doc"})
 
-    @override_settings(ANTHROPIC_API_KEY="test-key")
-    def test_failures_return_empty(self):
-        for exc in (URLError("offline"), TimeoutError(), ValueError("x")):
-            with mock.patch.object(header_ai, "_call_claude", side_effect=exc):
-                self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-        with mock.patch.object(header_ai, "_call_claude", return_value="[1,2]"):
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-        with mock.patch.object(header_ai, "_call_claude", return_value="bukan json"):
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
+    def test_irrelevant_headers_ignored(self):
+        self.assertEqual(header_model.map_headers(["No", "Kolom A", "Kolom B", "Kolom C"]), {})
+        self.assertEqual(header_model.map_headers(["", "   "]), {})
+
+    def test_each_field_used_once(self):
+        result = header_model.map_headers(["Employee Name", "Nama Karyawan", "Emp No"])
+        self.assertEqual(sorted(result.values()), ["employee_name", "employee_number"])
+
+    def test_evaluation_beats_rule_baseline(self):
+        hasil = header_model.evaluasi()
+        self.assertGreater(hasil["model"]["akurasi"], 0.7)
+        self.assertGreater(hasil["model"]["akurasi"], hasil["baseline_aturan"]["akurasi"])
+        self.assertTrue(set(hasil["frasa_uji"]))  # frasa uji tidak ikut dilatih
+
+    def test_no_network_call(self):
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            header_model.map_headers(["Nomor Pegawai", "Nama Lengkap", "Bagian"])
+            urlopen.assert_not_called()
 
 
 class UploadFormTests(SimpleTestCase):
@@ -475,9 +480,7 @@ class ViewTests(TestCase):
     def test_upload_with_ai_header_mapping(self):
         headers = ["No", "Nomor Pegawai", "Nama Lengkap", "Bagian"]
         rows = [["1", "98420", "Alya", "2700 / Haemo"]]
-        with mock.patch("ai_parser.word_parser.map_headers_with_ai",
-                        return_value={1: "employee_number", 2: "employee_name", 3: "department"}):
-            r = self.do_upload(make_docx(rows, headers))
+        r = self.do_upload(make_docx(rows, headers))  # dipetakan model ML sungguhan (tanpa mock)
         self.assertRedirects(r, reverse("ai_parser:preview_import"))
         preview = self.client.get(reverse("ai_parser:preview_import"))
         self.assertContains(preview, "dengan bantuan AI")
@@ -538,9 +541,7 @@ class AutoReadDocxTests(SimpleTestCase):
     def test_header_below_many_title_rows(self):
         doc = Document()
         self._fill(doc, title_rows=5)
-        with mock.patch.object(header_ai, "_call_claude") as call:
-            r = parse_docx(self._save(doc), ai_mapper=None)
-            call.assert_not_called()
+        r = parse_docx(self._save(doc), ai_mapper=None)
         self.assertEqual(r["summary"]["haemo_candidates"], 2)
 
     def test_nested_table(self):
@@ -558,55 +559,11 @@ class AutoReadDocxTests(SimpleTestCase):
         r = parse_docx(self._save(doc), ai_mapper=None)
         self.assertEqual(r["summary"]["haemo_candidates"], 2)
 
-    def test_ai_reads_document_without_table(self):
+    def test_no_table_raises_clear_error(self):
         doc = Document()
-        doc.add_paragraph("Please add Alya Dzihni (98420) to Haemo 2700 and Andini (98421).")
-        fake = mock.Mock(return_value=[
-            {"employee_number": "98420", "employee_name": "Alya Dzihni", "department": "2700 / Haemo", "source_row": 1},
-            {"employee_number": "98421", "employee_name": "Andini", "department": "2700 / Haemo", "source_row": 2},
-            {"employee_number": "1", "employee_name": "Lain", "department": "1340 / Tech4", "source_row": 3},
-        ])
-        r = parse_docx(self._save(doc), ai_mapper=None, ai_extractor=fake)
-        fake.assert_called_once()
-        self.assertIn("98420", fake.call_args[0][0])  # teks dokumen sampai ke AI
-        self.assertEqual(r["summary"]["header_source"], "AI")
-        self.assertEqual(r["summary"]["haemo_candidates"], 2)
-        self.assertEqual(r["summary"]["other_departments"], 1)
-        self.assertTrue(any("dibaca otomatis oleh AI" in w for w in r["warnings"]))
-
-    def test_ai_output_still_validated(self):
-        doc = Document()
-        doc.add_paragraph("daftar karyawan baru")
-        bad = lambda text: [{"employee_number": "", "employee_name": "Tanpa Nomor", "department": "2700 / Haemo"}]
-        r = parse_docx(self._save(doc), ai_mapper=None, ai_extractor=bad)
-        self.assertEqual(r["summary"]["haemo_candidates"], 0)
-        self.assertEqual(r["summary"]["needs_review"], 1)
-
-    def test_no_table_and_ai_empty_raises(self):
-        doc = Document()
-        doc.add_paragraph("tidak ada tabel")
+        doc.add_paragraph("Please add Alya Dzihni (98420) to Haemo 2700.")
         with self.assertRaisesMessage(ValueError, "Tabel recruitment tidak ditemukan"):
-            parse_docx(self._save(doc), ai_mapper=None, ai_extractor=lambda t: [])
-
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_extract_rows_no_key(self):
-        with mock.patch.object(header_ai, "_call_claude_extract") as call:
-            self.assertEqual(header_ai.extract_rows_with_ai("x"), [])
-            call.assert_not_called()
-
-    @override_settings(ANTHROPIC_API_KEY="k")
-    def test_extract_rows_parses_and_survives_errors(self):
-        raw = json.dumps([{"employee_number": 98420, "employee_name": "Alya", "department": "2700 / Haemo"}, "x"])
-        with mock.patch.object(header_ai, "_call_claude_extract", return_value=raw):
-            rows = header_ai.extract_rows_with_ai("teks")
-        self.assertEqual(rows, [{"employee_number": "98420", "employee_name": "Alya", "gender": "",
-                                 "department": "2700 / Haemo", "shift": "", "position": "", "status": "",
-                                 "remarks": "", "doc": "", "source_row": 1}])
-        for bad in (URLError("x"), TimeoutError()):
-            with mock.patch.object(header_ai, "_call_claude_extract", side_effect=bad):
-                self.assertEqual(header_ai.extract_rows_with_ai("teks"), [])
-        with mock.patch.object(header_ai, "_call_claude_extract", return_value="bukan json"):
-            self.assertEqual(header_ai.extract_rows_with_ai("teks"), [])
+            parse_docx(self._save(doc))
 
 
 class JoinDateTests(SimpleTestCase):
@@ -636,17 +593,6 @@ class JoinDateTests(SimpleTestCase):
         buf = io.BytesIO(); doc.save(buf); buf.seek(0)
         r = parse_docx(buf, ai_mapper=None)
         self.assertEqual([x["doc"] for x in r["accepted"]], ["2026-08-06", "2026-08-10"])  # kolom DOC > tanggal umum
-
-    def test_ai_finds_date_when_rules_fail(self):
-        buf = make_docx(join_text="Mohon diproses segera.")
-        r = parse_docx(buf, ai_mapper=lambda labels: {}, ai_extractor=None, ai_date=lambda text: "2026-08-06")
-        self.assertEqual(r["summary"]["join_date"], "2026-08-06")
-        self.assertTrue(any("DOC dibaca oleh AI" in w for w in r["warnings"]))
-
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_ai_date_no_key(self):
-        self.assertIsNone(header_ai.find_join_date_with_ai("teks"))
-
 
 class NewRecruitmentSubjectTests(SimpleTestCase):
     """Format HR nyata: tanggal DOC ada pada Subject / kalimat 'shall join' di atas tabel."""

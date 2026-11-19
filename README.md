@@ -55,7 +55,12 @@ Tes otomatis: `python manage.py test` (46 tes).
 - **UC-12/13** tanpa operator mendekati batas / tanpa kontrak habis → tidak ada notifikasi.
 
 ## Modul AI (UC-07)
-Set `ANTHROPIC_API_KEY` (opsional `ANTHROPIC_MODEL`) agar teks diparsing oleh Claude. Tanpa kunci, dipakai parser berbasis aturan sebagai fallback. Hasil selalu berupa rekomendasi yang bisa diperbaiki Trainer sebelum disimpan.
+AI dibangun sendiri dengan **scikit-learn**, tanpa API AI pihak ketiga dan tanpa API key. Tidak ada data yang dikirim keluar.
+
+- **Klasifikasi header kolom** dokumen recruitment (`ai_parser/ml/`): TF-IDF n-gram karakter (2-4) + Logistic Regression, dilatih dari dataset header sintetis (4.940 sampel: variasi Inggris/Indonesia, singkatan, salah ketik, dan kelas `abaikan`). Dipakai untuk header yang tidak ada di kamus alias, mis. `Badge No.`, `Employe Nmae`, `Dept/Sect`.
+- Evaluasi memakai frasa yang tidak pernah dilihat saat latih. Akurasi model 79,6% (F1 makro 0,784), sedangkan baseline kamus alias 35,2%. Laporan lengkap: `ai_parser/ml/artefak/evaluasi_model_header.md`.
+- Latih ulang dan buat laporan: `python manage.py latih_model_header`. Bila file model belum ada, model dilatih otomatis di memori saat pertama dipakai.
+- Hasil selalu berupa rekomendasi: keputusan data tetap oleh aturan (`validate_record`) dan konfirmasi Trainer di preview.
 
 ## Pengaturan yang dapat diubah (env)
 `QUALIFY_THRESHOLD` (default 0.9 — rata-rata output ≥ 90% target = Qualified), `TRAINING_WARNING_RATIO` (0.9), `CONTRACT_WARNING_DAYS` (30).
