@@ -11,6 +11,7 @@ python manage.py seed_demo          # akun + master proses + data manpower (opsi
 python manage.py seed_demo --reset  # hapus data lama (trainee, capaian, sertifikat, manpower, proses, shift, lini) lalu isi ulang
 python manage.py seed_demo --tanpa-akun   # isi data saja, tanpa membuat akun demo (akun sendiri tidak ditimpa)
 python manage.py seed_demo --tanpa-akun --loading <MP_Loading.xlsx>   # muat Manpower Loading dari file asli (lokal)
+python manage.py buat_capaian_sintetis   # data training sintetis: trainee, proses, capaian harian (mengganti yang ada)
 python manage.py runserver
 ```
 Buka http://127.0.0.1:8000 .
@@ -63,6 +64,14 @@ AI dibangun sendiri dengan **scikit-learn**, tanpa API AI pihak ketiga dan tanpa
 - Evaluasi memakai frasa yang tidak pernah dilihat saat latih. Akurasi model 79,6% (F1 makro 0,784), sedangkan baseline kamus alias 35,2%. Laporan lengkap: `ai_parser/ml/artefak/evaluasi_model_header.md`.
 - Latih ulang dan buat laporan: `python manage.py latih_model_header`. Bila file model belum ada, model dilatih otomatis di memori saat pertama dipakai.
 - Hasil selalu berupa rekomendasi: keputusan data tetap oleh aturan (`validate_record`) dan konfirmasi Trainer di preview.
+
+## Data training sintetis
+`python manage.py buat_capaian_sintetis` membangkitkan trainee, riwayat proses, dan capaian harian dari Manpower Data,
+Manpower Loading, dan master proses (`training/sintetis.py`). Polanya meniru training log asli: kurva belajar eksponensial,
+reject menurun, hari kerja Senin-Jumat dengan ketidakhadiran, lulus menurut aturan form (rata-rata output di 2/5 hari
+terakhir >= target), operator lama punya riwayat proses, sebagian karyawan baru gagal lalu dipindah, dan sekitar 0,8% capaian
+disisipi salah input berlabel. Hasil sama untuk `--seed` dan tanggal yang sama. Dataset CSV (capaian, ringkasan training,
+label anomali, profil laten operator) ditulis ke `training/artefak/` (tidak di-commit) untuk pelatihan model dan lampiran laporan.
 
 ## Pengaturan yang dapat diubah (env)
 `QUALIFY_THRESHOLD` (default 0.9 — rata-rata output ≥ 90% target = Qualified), `TRAINING_WARNING_RATIO` (0.9), `CONTRACT_WARNING_DAYS` (30).

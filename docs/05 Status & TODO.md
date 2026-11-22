@@ -4,6 +4,7 @@
 - (kosong)
 
 ## Selesai
+- Data training sintetis: perintah `buat_capaian_sintetis` (`training/sintetis.py`), dataset CSV di `training/artefak/` (tes `DataSintetisTests`, `SimulasiTests`)
 - Halaman Manpower Loading (`/manpower/loading/`): model `Penempatan`, parser xlsx (`ai_parser/loading_parser.py`), 760 slot anonim di seed, penanda slot bermasalah, ubah/kosongkan slot + audit log (tes `LoadingParserTests`, `LoadingViewTests`)
 - AI tanpa API pihak ketiga: pemetaan header dokumen recruitment memakai model scikit-learn sendiri (`ai_parser/ml/`, perintah `latih_model_header`, tes `HeaderModelTests`); semua panggilan Anthropic API dihapus
 - Seed: master Shift (6 kode dari Manpower Loading) dan Lini (Line 1-3, WIP) mengikuti manpower loading; supervisor manpower disamakan dengan supervisor shift-nya (`sesuaikan_supervisor`); opsi `--tanpa-akun`
@@ -15,6 +16,9 @@
 - UC-02: form Tambah/Ubah Akun Trainer memakai Emp No. (menggantikan Email)
 
 ## TODO
+- [ ] Model rekomendasi kandidat slot kosong (scikit-learn) dari `ringkasan_training.csv`
+- [ ] Model deteksi anomali capaian, dievaluasi dengan `label_anomali.csv`
+- [ ] Rekomendasi kualifikasi UC-10 (rata-rata >= 90%) belum sama dengan aturan form (target di jendela terakhir)
 - [ ] Upload file Manpower Loading dari halaman (saat ini lewat `seed_demo --loading`)
 - [ ] Fitur AI di halaman loading: rekomendasi kandidat slot kosong, deteksi penempatan janggal, prediksi kesiapan line
 - [ ] Master proses hanya menyimpan kode, nama, target harian, dan durasi maks.; kolom lain di `master_proses.csv` (area, kategori, jendela kualifikasi, batas reject, sampling, report writing) belum punya field

@@ -241,3 +241,55 @@ class SeedDemoTests(TestCase):
         self.assertEqual(Capaian.objects.count(), 0)
         self.assertEqual(Proses.objects.count(), 29)
         self.assertFalse(Shift.objects.filter(kode="3x2").exists())
+
+
+class DataSintetisTests(TestCase):
+    """Generator data training sintetis (training/sintetis.py, perintah buat_capaian_sintetis)."""
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", stdout=StringIO())
+        call_command("buat_capaian_sintetis", stdout=StringIO())
+
+    def test_volume_and_invariants(self):
+        from django.db.models import F
+        from django.utils import timezone
+        self.assertGreater(Trainee.objects.count(), 500)
+        self.assertGreater(Capaian.objects.count(), 10000)
+        self.assertFalse(Capaian.objects.filter(reject__gt=F("output")).exists())
+        self.assertFalse(Capaian.objects.filter(tanggal__gte=timezone.localdate()).exists())
+        self.assertTrue(all(d.weekday() < 5 for d in Capaian.objects.values_list("tanggal", flat=True)[:2000]))
+        self.assertFalse(ProsesTrainee.objects.filter(status="QUALIFIED", tanggal_qualified=None).exists())
+
+    def test_old_trainings_are_finished(self):
+        from datetime import timedelta
+        from django.utils import timezone
+        batas = timezone.localdate() - timedelta(days=365)
+        self.assertFalse(ProsesTrainee.objects.filter(status="TRAINING", mulai__lt=batas).exists())
+        self.assertTrue(ProsesTrainee.objects.filter(status="TRAINING").exists())  # karyawan baru masih training
+
+    def test_anomaly_labels_written(self):
+        import csv
+        from training.management.commands.buat_capaian_sintetis import ARTEFAK
+        labels = list(csv.DictReader(open(ARTEFAK / "label_anomali.csv", encoding="utf-8")))
+        self.assertGreater(len(labels), 50)
+        self.assertTrue({"kali_10", "hilang_digit", "tukar_digit", "salin_kemarin"} >= {r["jenis"] for r in labels})
+
+    def test_deterministic_for_same_seed(self):
+        from django.db.models import Sum
+        before = (Capaian.objects.count(), Capaian.objects.aggregate(s=Sum("output"))["s"])
+        call_command("buat_capaian_sintetis", stdout=StringIO())
+        self.assertEqual(before, (Capaian.objects.count(), Capaian.objects.aggregate(s=Sum("output"))["s"]))
+
+
+class SimulasiTests(TestCase):
+    def test_must_pass_reaches_target_in_window(self):
+        import random
+        from datetime import date
+        prm = {"target": 2000, "durasi": 90, "estimasi": 45, "jendela": 5, "max_reject": 0.02, "kategori": "Assembly"}
+        from training.sintetis import simulasi
+        recs, lulus = simulasi(random.Random(1), prm, 1.0, date(2026, 1, 5), date(2026, 12, 31), harus_lulus=True)
+        self.assertIsNotNone(lulus)
+        self.assertGreaterEqual(sum(r[1] for r in recs[-5:]) / 5, 2000)
+        self.assertLess(recs[0][1], recs[-1][1])        # output naik
+        self.assertGreater(recs[0][2] / recs[0][1], recs[-1][2] / recs[-1][1])  # reject rate turun

@@ -14,6 +14,7 @@ Chart.js via CDN. Tanpa DRF/JS framework; template server-side.
 AI: scikit-learn (model sendiri, tanpa API pihak ketiga). Klasifikasi header di `ai_parser/ml/`
 (`header_dataset.py`, `header_model.py`), latih ulang: `python manage.py latih_model_header`.
 Jangan menambah panggilan ke layanan AI eksternal (keputusan 2026-11-20).
+Data latih model: `python manage.py buat_capaian_sintetis` (`training/sintetis.py`) -> `training/artefak/*.csv`.
 
 ## Aktor & peran
 - `SUPER_ADMIN`: master data, akun trainer, audit log, dashboard analitik.
