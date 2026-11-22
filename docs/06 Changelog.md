@@ -37,3 +37,9 @@
 - Perintah baru `python manage.py latih_model_header`: evaluasi per frasa dasar (frasa uji tidak dilihat saat latih), lalu simpan model (`artefak/model_header.joblib`, tidak di-commit), dataset (`dataset_header.csv`), dan laporan (`evaluasi_model_header.md/.json`). Hasil: akurasi 79,6% / F1 makro 0,784 vs baseline kamus alias 35,2% / 0,289.
 - Dihapus: pembacaan dokumen tanpa tabel oleh AI, pencarian tanggal DOC oleh AI, dan parsing teks tempel oleh Claude (`training/ai_parser.py` kini aturan saja). `parse_docx` tidak lagi menerima `ai_extractor`/`ai_date`. `ANTHROPIC_API_KEY`/`ANTHROPIC_MODEL` dihapus dari settings.
 - `requirements.txt`: tambah `scikit-learn>=1.3`. Tes AI tiruan diganti `HeaderModelTests` (model sungguhan, dipastikan tanpa panggilan jaringan). Tidak ada migrasi baru.
+
+## 2026-11-22
+- **Halaman Manpower Loading** (`/manpower/loading/`, menu baru untuk Super Admin & Trainer): tab per lini dan shift, tabel proses/jabatan × slot (Line A/B), ringkasan slot terisi/kosong/perlu dicek, penanda (Emp No tidak dikenal, penempatan ganda, remarks seperti Abscond, shift di Manpower Data berbeda), serta ubah/kosongkan slot dengan audit log.
+- Model baru `ai_parser.Penempatan` (tabel `manpower_loading`, migrasi `ai_parser.0002_penempatan_loading`). Parser `ai_parser/loading_parser.py` membaca sheet `LN#n(X3X2)` (Line A/B, sel proses yang di-merge) dan sheet WIP dengan beberapa blok shift bertumpuk; label proses dicocokkan ke master proses, baris jabatan disimpan tanpa proses.
+- `seed_demo` memuat `training/seed_data/loading.csv` (760 slot, dianonimkan dengan pemetaan Emp No yang sama seperti `manpower.csv`) atau `--loading <file.xlsx|csv>`; `--reset` ikut menghapus loading. Master shift bertambah `A(5X2)` dan `B(5X2)` (blok WIP 5x2 di file loading).
+- Jalankan `python manage.py migrate` lalu `python manage.py seed_demo --tanpa-akun`.

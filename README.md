@@ -10,6 +10,7 @@ python manage.py migrate
 python manage.py seed_demo          # akun + master proses + data manpower (opsional, aman diulang)
 python manage.py seed_demo --reset  # hapus data lama (trainee, capaian, sertifikat, manpower, proses, shift, lini) lalu isi ulang
 python manage.py seed_demo --tanpa-akun   # isi data saja, tanpa membuat akun demo (akun sendiri tidak ditimpa)
+python manage.py seed_demo --tanpa-akun --loading <MP_Loading.xlsx>   # muat Manpower Loading dari file asli (lokal)
 python manage.py runserver
 ```
 Buka http://127.0.0.1:8000 .
@@ -41,6 +42,7 @@ Tes otomatis: `python manage.py test` (46 tes).
 | UC-10 | Evaluasi & Cetak Sertifikat | `/trainer/trainee/<id>/evaluasi/` | `training/views.py::evaluasi`, `evaluasi.py`, `pdf.py` |
 | UC-11 | Ekspor Laporan | `/laporan/` | `reports/views.py`, `reports/services.py` |
 | UC-12/13 | Dashboard Trainer | `/dashboard/trainer/` | `dashboard/views.py::trainer` |
+| Baru | Manpower Loading | `/manpower/loading/` | `ai_parser/views.py::loading`, `loading_parser.py` |
 
 ## Cabang alternatif activity diagram yang diimplementasikan
 - **UC-01** kredensial salah / akun Trainer nonaktif → "Username atau Password Salah".

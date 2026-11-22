@@ -628,3 +628,121 @@ class NewRecruitmentSubjectTests(SimpleTestCase):
     def test_join_phrase_beats_subject(self):
         buf = self._letter("Subject : New Recruitment on September 01st 2026", "The above staff shall join on September 03rd 2026")
         self.assertEqual(parse_docx(buf, ai_mapper=None)["summary"]["join_date"], "2026-09-03")
+
+
+def make_loading_xlsx():
+    """File loading mini: satu sheet line (Line A/B, sel proses di-merge) dan satu sheet WIP dua blok."""
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "LN#2(A3X2)"
+    ws["A1"] = "L/N 2 SHIFT A(3 X 2)"
+    ws["A2"], ws["B2"], ws["C2"], ws["F2"] = "S/N", "PROCESS", "LINE A ", "LINE B "
+    for col, val in zip("CDEFGH", ["EMP. NO", "NAME", "DOJ", "EMP. NO", "NAME", "DOJ"]):
+        ws[f"{col}3"] = val
+    ws.append([1, "Assembly SP", "98420", "ALYA", None, "98421", "ANDINI", None])
+    ws.append([2, None, "98422", "CITRA", None, None, None, None])
+    ws.merge_cells("B4:B5")
+    ws.append([3, "Leader", None, None, None, None, None, None])
+    wip = wb.create_sheet("WIP A(3X2)")
+    wip.append(["MANPOWER LOADING HAE WIP SHIFT A (3 X 2) "])
+    wip.append(["S/N", "PROCESS", "WIP PROCESS ASSEMBLY"])
+    wip.append([None, None, "EMP. NO", "NAME", "DOJ"])
+    wip.append([1, "Vacuum MC # 6", "98423", "DEWI", None])
+    wip.append(["MANPOWER LOADING HAE WIP SHIFT B (3 X 2) "])
+    wip.append(["S/N", "PROCESS", "WIP PROCESS ASSEMBLY"])
+    wip.append([None, None, "EMP. NO", "NAME", "DOJ"])
+    wip.append([1, "Inspection", "99999", "TIDAK ADA", None])
+    wb.create_sheet("MP").append(["Emp No", "Emp Name"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return buf
+
+
+class LoadingParserTests(SimpleTestCase):
+    def test_reads_lines_merged_process_and_wip_blocks(self):
+        from ai_parser.loading_parser import parse_loading_xlsx
+        rows = parse_loading_xlsx(make_loading_xlsx())
+        line = [r for r in rows if r["lini"] == "Line 2"]
+        self.assertEqual({r["shift"] for r in line}, {"A(3X2)"})
+        self.assertEqual([(r["urutan"], r["posisi"], r["label"], r["emp_no"]) for r in line], [
+            (1, "Line A", "Assembly SP", "98420"), (1, "Line B", "Assembly SP", "98421"),
+            (2, "Line A", "Assembly SP", "98422"), (2, "Line B", "Assembly SP", ""),  # sel merge -> slot kosong
+            (3, "Line A", "Leader", ""), (3, "Line B", "Leader", "")])
+        wip = [(r["shift"], r["label"], r["emp_no"], r["posisi"]) for r in rows if r["lini"] == "WIP"]
+        self.assertEqual(wip, [("A(3X2)", "Vacuum MC # 6", "98423", ""), ("B(3X2)", "Inspection", "99999", "")])
+
+    def test_process_matching(self):
+        from ai_parser.loading_parser import cocokkan_proses
+        self.assertEqual(cocokkan_proses("Vacuum MC # 6"), "Vacuum MC (Stasiun #1-#6)")
+        self.assertEqual(cocokkan_proses("1 st Inspection"), "1st Inspection")
+        self.assertEqual(cocokkan_proses("Inspect 2st Station"), "Inspect 2nd Station")
+        self.assertEqual(cocokkan_proses("Coiling "), "Coiling")
+        self.assertIsNone(cocokkan_proses("Leader"))
+
+
+class LoadingViewTests(TestCase):
+    def setUp(self):
+        from ai_parser.loading_parser import parse_loading_xlsx, simpan_loading
+        from master.models import Proses
+        make_admin()
+        make_trainer()
+        Proses.objects.create(kode="P31", nama="Assembly SP", target_harian=1800, durasi_maks_hari=60)
+        for no, nama, shift, remarks in (("98420", "Alya", "A(3X2)", ""), ("98421", "Andini", "N", ""),
+                                         ("98422", "Citra", "A(3X2)", "Abscond"), ("98423", "Dewi", "A(3X2)", ""),
+                                         ("98430", "Eka", "A(3X2)", "")):
+            Manpower.objects.create(employee_number=no, employee_name=nama, shift=shift, remarks=remarks)
+        self.ringkas = simpan_loading(parse_loading_xlsx(make_loading_xlsx()))
+        self.client.login(username="trainer_dedi", password="trainer12345")
+
+    def test_summary_after_save(self):
+        self.assertEqual(self.ringkas, {"slot": 8, "terisi": 5, "tersambung": 4, "tidak_dikenal": 1})
+
+    def test_page_shows_slots_and_flags(self):
+        from ai_parser.models import Penempatan
+        lini = Penempatan.objects.get(manpower__employee_number="98420").lini
+        r = self.client.get(reverse("ai_parser:loading"), {"lini": lini.pk})
+        self.assertContains(r, "Assembly SP")
+        self.assertContains(r, "Shift di data: N")   # 98421 masih shift N di Manpower Data
+        self.assertContains(r, "Abscond")             # remarks karyawan ditampilkan sebagai peringatan
+        self.assertContains(r, "Jabatan / pendukung")  # baris Leader
+        self.assertContains(r, "Kosong")
+
+    def test_unknown_emp_no_flagged(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.get(emp_no_tercatat="99999")
+        r = self.client.get(reverse("ai_parser:loading"), {"lini": slot.lini_id, "shift": slot.shift_id})
+        self.assertContains(r, "Tidak ada di Manpower Data")
+
+    def test_update_slot_assign_clear_and_audit(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.filter(label="Assembly SP", manpower=None).first()
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "98430"}, follow=True)
+        self.assertContains(r, "Penempatan berhasil diperbarui")
+        slot.refresh_from_db()
+        self.assertEqual(slot.manpower.employee_number, "98430")
+        self.assertTrue(AuditLog.objects.filter(objek="Manpower Loading", keterangan__contains="kosong -> 98430").exists())
+        self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"aksi": "kosongkan"})
+        slot.refresh_from_db()
+        self.assertTrue(slot.kosong)
+
+    def test_update_rejects_unknown_and_warns_double(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.filter(label="Assembly SP", manpower=None).first()
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "12345"}, follow=True)
+        self.assertContains(r, "tidak ditemukan di Manpower Data")
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "98420"}, follow=True)
+        self.assertContains(r, "Periksa penempatan ganda")
+
+    def test_requires_staff_login_and_post(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.first()
+        self.assertEqual(self.client.get(reverse("ai_parser:loading_slot_update", args=[slot.pk])).status_code, 405)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("ai_parser:loading")).status_code, 302)
+
+    def test_empty_state(self):
+        from ai_parser.models import Penempatan
+        Penempatan.objects.all().delete()
+        self.assertContains(self.client.get(reverse("ai_parser:loading")), "Belum ada data Manpower Loading")

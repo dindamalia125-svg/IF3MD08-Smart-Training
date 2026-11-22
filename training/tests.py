@@ -201,9 +201,12 @@ class SeedDemoTests(TestCase):
         self.assertFalse(Proses.objects.filter(kode__startswith="PRC-").exists())
         self.assertEqual(sorted(Lini.objects.values_list("nama", flat=True)), ["Line 1", "Line 2", "Line 3", "WIP"])
         self.assertEqual(sorted(Shift.objects.values_list("kode", flat=True)),
-                         sorted(["A(3X2)", "B(3X2)", "C(3X2)", "A(7to7)", "B(7to7)", "N"]))
+                         sorted(["A(3X2)", "B(3X2)", "C(3X2)", "A(7to7)", "B(7to7)", "N", "A(5X2)", "B(5X2)"]))
         # shift di manpower harus berupa kode master Shift (halaman Manpower menolak nilai lain)
-        self.assertEqual(set(Manpower.objects.values_list("shift", flat=True)), set(Shift.objects.values_list("kode", flat=True)))
+        self.assertLessEqual(set(Manpower.objects.values_list("shift", flat=True)), set(Shift.objects.values_list("kode", flat=True)))
+        from ai_parser.models import Penempatan
+        self.assertEqual(Penempatan.objects.count(), 760)
+        self.assertEqual(Penempatan.objects.exclude(manpower=None).count(), 568)
 
     def test_supervisor_mengikuti_shift(self):
         self.seed()

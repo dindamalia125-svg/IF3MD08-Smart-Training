@@ -20,6 +20,7 @@ flowchart LR
     U --> R[reports]
     T --> RB[training/ai_parser.py: parser regex]
     T --> AP[ai_parser: upload Word/PDF]
+    AP --> LD[loading_parser.py: Manpower Loading xlsx]
     AP --> ML[ml/header_model.py: scikit-learn]
     T --> PDF[pdf.py reportlab]
     R --> X[openpyxl / reportlab]

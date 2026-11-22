@@ -4,6 +4,7 @@
 - (kosong)
 
 ## Selesai
+- Halaman Manpower Loading (`/manpower/loading/`): model `Penempatan`, parser xlsx (`ai_parser/loading_parser.py`), 760 slot anonim di seed, penanda slot bermasalah, ubah/kosongkan slot + audit log (tes `LoadingParserTests`, `LoadingViewTests`)
 - AI tanpa API pihak ketiga: pemetaan header dokumen recruitment memakai model scikit-learn sendiri (`ai_parser/ml/`, perintah `latih_model_header`, tes `HeaderModelTests`); semua panggilan Anthropic API dihapus
 - Seed: master Shift (6 kode dari Manpower Loading) dan Lini (Line 1-3, WIP) mengikuti manpower loading; supervisor manpower disamakan dengan supervisor shift-nya (`sesuaikan_supervisor`); opsi `--tanpa-akun`
 - Seed demo diganti: data trainee/capaian/sertifikat contoh dihapus; `seed_demo` kini mengisi 29 master proses (`training/seed_data/master_proses.csv`) dan 583 manpower Haemo anonim (`manpower.csv`), opsi `--reset` dan `--manpower` (tes `SeedDemoTests`)
@@ -14,6 +15,8 @@
 - UC-02: form Tambah/Ubah Akun Trainer memakai Emp No. (menggantikan Email)
 
 ## TODO
+- [ ] Upload file Manpower Loading dari halaman (saat ini lewat `seed_demo --loading`)
+- [ ] Fitur AI di halaman loading: rekomendasi kandidat slot kosong, deteksi penempatan janggal, prediksi kesiapan line
 - [ ] Master proses hanya menyimpan kode, nama, target harian, dan durasi maks.; kolom lain di `master_proses.csv` (area, kategori, jendela kualifikasi, batas reject, sampling, report writing) belum punya field
 - [ ] Nilai target/durasi proses selain Coiling dan Capping B masih data dummy; konfirmasi ke klien (juga kepanjangan OMO)
 - [ ] Tambah data latih header dari dokumen HR asli (saat ini sintetis) lalu latih ulang `latih_model_header`

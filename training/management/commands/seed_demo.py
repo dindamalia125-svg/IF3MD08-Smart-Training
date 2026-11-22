@@ -8,7 +8,8 @@ from django.core.management.base import BaseCommand, CommandError
 from django.db import transaction
 
 from accounts.models import User
-from ai_parser.models import Manpower
+from ai_parser.loading_parser import baca_loading, simpan_loading
+from ai_parser.models import Manpower, Penempatan
 from master.models import Lini, Proses, Shift
 from training.models import Capaian, ProsesTrainee, RiwayatShift, Sertifikat, Trainee
 
@@ -75,34 +76,40 @@ class Command(BaseCommand):
 
     def add_arguments(self, parser):
         parser.add_argument("--reset", action="store_true",
-                            help="Hapus semua Trainee, Capaian, Sertifikat, Manpower, Proses, Shift, dan Lini sebelum "
+                            help="Hapus semua Manpower Loading, Trainee, Capaian, Sertifikat, Manpower, Proses, Shift, dan Lini sebelum "
                                  "mengisi ulang (akun dan Audit Log tidak dihapus).")
         parser.add_argument("--tanpa-akun", action="store_true", help="Jangan membuat akun demo (superadmin, trainer_*).")
         parser.add_argument("--manpower", metavar="FILE",
                             help="Pakai file manpower sendiri (.csv atau .xlsx Manpower Loading), "
                                  "mis. data asli untuk dipakai lokal. Jangan di-commit.")
         parser.add_argument("--proses", metavar="FILE", help="Pakai file master proses (.csv) sendiri.")
+        parser.add_argument("--loading", metavar="FILE",
+                            help="Pakai file Manpower Loading sendiri (.xlsx asli atau .csv). Jangan di-commit.")
 
     def handle(self, *args, **opts):
         manpower_file = opts["manpower"] or SEED_DIR / "manpower.csv"
         proses_file = opts["proses"] or SEED_DIR / "master_proses.csv"
-        for p in (manpower_file, proses_file):
+        loading_file = opts["loading"] or SEED_DIR / "loading.csv"
+        for p in (manpower_file, proses_file, loading_file):
             if not Path(p).exists():
                 raise CommandError(f"File tidak ditemukan: {p}")
 
         with transaction.atomic():
             if opts["reset"]:
-                for model in (Sertifikat, Capaian, ProsesTrainee, RiwayatShift, Trainee, Manpower, Proses, Shift, Lini):
+                for model in (Penempatan, Sertifikat, Capaian, ProsesTrainee, RiwayatShift, Trainee, Manpower, Proses, Shift, Lini):
                     model.objects.all().delete()
                 self.stdout.write("Data demo lama dihapus.")
             if not opts["tanpa_akun"]:
                 self.seed_akun()
             n_proses = self.seed_proses(proses_file)
             n_mp, n_spv = self.seed_manpower(manpower_file)
+            loading = simpan_loading(baca_loading(loading_file))
 
         self.stdout.write(self.style.SUCCESS(
             f"Seed selesai: {n_proses} proses, {Shift.objects.count()} shift, {Lini.objects.count()} lini, "
-            f"{n_mp} manpower ({n_spv} supervisor disesuaikan dengan shift)."))
+            f"{n_mp} manpower ({n_spv} supervisor disesuaikan dengan shift), "
+            f"{loading['slot']} slot loading ({loading['terisi']} terisi, {loading['tidak_dikenal']} Emp No tidak ada "
+            "di Manpower Data)."))
         if not opts["tanpa_akun"]:
             self.stdout.write("Akun demo: superadmin / admin12345  |  trainer_dedi / trainer12345")
 
