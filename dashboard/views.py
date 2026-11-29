@@ -2,7 +2,7 @@ import calendar
 from datetime import date, timedelta
 
 from django.conf import settings
-from django.db.models import Count, Sum
+from django.db.models import Sum
 from django.shortcuts import render
 from django.utils import timezone
 
