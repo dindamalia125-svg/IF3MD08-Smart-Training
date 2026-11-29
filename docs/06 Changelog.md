@@ -23,3 +23,12 @@
 ## 2026-11-10
 - Perbaikan pembacaan DOC (tanggal masuk karyawan baru): sebelumnya hanya kalimat persis "shall join <Bulan> <tgl> <tahun>" yang dikenali, sehingga "shall join **on** ...", "Date of commencement: 06/08/2026", "Tanggal masuk: 6 Agustus 2026", dll. menghasilkan DOC kosong. Kini `extract_join_date_from_text` membaca banyak frasa dan format (Inggris/Indonesia, angka, ISO), mencari di paragraf dan tabel, mendukung kolom DOC per baris, dan memakai AI (`find_join_date_with_ai`) bila aturan gagal dan `ANTHROPIC_API_KEY` ada.
 - DOC otomatis dari keterangan "New Recruitment": jika kalimat join/DOC tidak ada, tanggal diambil dari Subject (mis. "New Recruitment on September 03rd 2026"). Diuji dengan Format_to_Section_03_September_2026.docx.
+
+## 2026-11-29
+- Perapian struktur proyek, tanpa perubahan perilaku (112 tes tetap lulus, tanpa migrasi baru).
+- `AGENTS.md` dan `CLAUDE.md` di root sebelumnya berupa *folder* berisi `AGENTS.md`; kini file biasa (`CLAUDE.md` mengimpor `AGENTS.md`).
+- Template app `ai_parser` dipindah dari `ai_parser/templates/ai_parser/` ke `templates/ai_parser/` agar seragam dengan app lain; nama template tidak berubah.
+- Dihapus: `training/file_reader.py` (modul mati, tidak diimpor dari mana pun) dan `requirements-parser.txt` (duplikat sebagian `requirements.txt`, tidak dirujuk).
+- Dibersihkan: import tak terpakai (`timedelta` di `training/views.py`, `Count` di `dashboard/views.py`) dan duplikat `show_form = show_form =` di `master/views.py`.
+- Ditambah `.vscode/settings.json` (menyembunyikan `__pycache__`/`*.pyc` di Explorer).
+
