@@ -13,7 +13,7 @@ SUPER_ADMIN_NAV = [
 ]
 TRAINER_NAV = [
     ("Dashboard", "dashboard:trainer", "/dashboard/trainer/"),
-    ("Input Manpower (AI)", "training:manpower", "/trainer/manpower/"),
+    ("Input Manpower", "training:manpower", "/trainer/manpower/"),
     ("Manpower Data", "ai_parser:manpower_list", "/manpower/"),
     ("Manpower Loading", "ai_parser:loading", "/manpower/loading/"),
     ("Input Capaian", "training:capaian", "/trainer/capaian/"),
