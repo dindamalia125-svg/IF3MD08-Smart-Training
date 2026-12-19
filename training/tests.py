@@ -1,11 +1,17 @@
+from datetime import timedelta
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from unittest import mock
 
-from django.test import TestCase
+from django.core.management import call_command
+from django.test import TestCase, override_settings
 from django.urls import reverse
+from django.utils import timezone
 
 from accounts.models import AuditLog
 from training.ai_parser import parse_manpower
 from training.factories import add_capaian, make_admin, make_master, make_trainee, make_trainer
+from training.ml import check_capaian_anomaly, collect_active_risks, predict_proses_risk, train_anomaly_models, train_risk_model
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
 
 
@@ -180,3 +186,108 @@ class PenelusuranListTests(Base):
 
     def test_get_not_allowed(self):
         self.assertEqual(self.client.get(reverse("training:trainee_shift_update", args=[self.a.pk])).status_code, 405)
+
+
+class MLRiskTests(Base):
+    def test_fallback_risk_and_min_days_guard(self):
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            t_low = make_trainee("TR-301", "Budi Berisiko", self.shifts["A"], self.linis["Line 1"])
+            add_capaian(t_low, self.proses["PRC-001"], [55, 62, 70, 75], self.trainer, reject=12)
+            pt_low = ProsesTrainee.objects.get(trainee=t_low, proses=self.proses["PRC-001"])
+
+            t_ok = make_trainee("TR-302", "Sari Lancar", self.shifts["A"], self.linis["Line 1"])
+            add_capaian(t_ok, self.proses["PRC-001"], [118, 116, 115, 112], self.trainer, reject=1)
+            pt_ok = ProsesTrainee.objects.get(trainee=t_ok, proses=self.proses["PRC-001"])
+
+            t_new = make_trainee("TR-303", "Baru Masuk", self.shifts["A"])
+            ProsesTrainee.objects.create(trainee=t_new, proses=self.proses["PRC-001"], mulai=timezone.localdate())
+
+            res_low = predict_proses_risk(pt_low)
+            res_ok = predict_proses_risk(pt_ok)
+            self.assertIsNotNone(res_low)
+            self.assertEqual(res_low["sumber"], "statistik")
+            self.assertIn(res_low["level"], ("tinggi", "sedang"))
+            self.assertEqual(res_ok["level"], "rendah")
+            self.assertIsNone(predict_proses_risk(ProsesTrainee.objects.get(trainee=t_new)))
+
+            active_ids = [r["pt"].pk for r in collect_active_risks()]
+            self.assertIn(pt_low.pk, active_ids)
+            self.assertNotIn(pt_ok.pk, active_ids)
+
+            resp = self.client.get(reverse("training:trainee_profil", args=[t_low.pk]))
+            self.assertContains(resp, res_low["label"])
+
+    def test_sklearn_risk_model_trains_and_predicts(self):
+        today = timezone.localdate()
+        p = self.proses["PRC-001"]  # target 120, maks 14 hari
+        for i in range(12):
+            t = make_trainee(f"TR-OK-{i}", f"Lulus {i}", self.shifts["A"], self.linis["Line 1"])
+            add_capaian(t, p, [118, 116, 115, 112, 110], self.trainer, reject=1)
+            pt = ProsesTrainee.objects.get(trainee=t, proses=p)
+            pt.mulai = today - timedelta(days=8)
+            pt.status = ProsesTrainee.Status.QUALIFIED
+            pt.tanggal_qualified = today - timedelta(days=1)
+            pt.save()
+        for i in range(10):
+            t = make_trainee(f"TR-LATE-{i}", f"Telat {i}", self.shifts["B"], self.linis["Line 2"])
+            add_capaian(t, p, [55, 58, 62, 65, 68], self.trainer, reject=12)
+            pt = ProsesTrainee.objects.get(trainee=t, proses=p)
+            pt.mulai = today - timedelta(days=20)
+            pt.save()
+
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            res = train_risk_model(save=True)
+            self.assertTrue(res["trained"])
+            self.assertEqual(res["samples"], 22)
+
+            probe_bad = make_trainee("TR-PROBE-1", "Uji Berisiko", self.shifts["B"])
+            add_capaian(probe_bad, p, [52, 56, 60, 64], self.trainer, reject=14)
+            pred_bad = predict_proses_risk(ProsesTrainee.objects.get(trainee=probe_bad, proses=p))
+
+            probe_good = make_trainee("TR-PROBE-2", "Uji Bagus", self.shifts["A"])
+            add_capaian(probe_good, p, [119, 117, 115, 113], self.trainer, reject=1)
+            pred_good = predict_proses_risk(ProsesTrainee.objects.get(trainee=probe_good, proses=p))
+
+            self.assertEqual(pred_bad["sumber"], "scikit-learn")
+            self.assertEqual(pred_good["sumber"], "scikit-learn")
+            self.assertGreater(pred_bad["skor"], pred_good["skor"])
+
+
+class MLAnomalyTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.t = make_trainee("TR-401", "Agus Santoso", self.shifts["A"], self.linis["Line 1"])
+        self.p = self.proses["PRC-001"]  # target 120
+        add_capaian(self.t, self.p, [118, 120, 116, 121, 119], self.trainer, reject=2)
+        self.url = reverse("training:capaian")
+
+    def test_anomaly_confirmation_flow_in_capaian_view(self):
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            payload = {"trainee": self.t.pk, "proses": self.p.pk, "tanggal": "2026-10-15", "output": 950, "reject": 2}
+            r = self.client.post(self.url, payload)
+            self.assertContains(r, "Anomali Terdeteksi")
+            self.assertEqual(Capaian.objects.filter(tanggal="2026-10-15").count(), 0)
+
+            r2 = self.client.post(self.url, {**payload, "konfirmasi_anomali": "1"}, follow=True)
+            self.assertContains(r2, "Capaian tersimpan")
+            self.assertEqual(Capaian.objects.filter(tanggal="2026-10-15", output=950).count(), 1)
+            self.assertTrue(AuditLog.objects.filter(aktivitas="Input data", keterangan__contains="anomali dikonfirmasi").exists())
+
+    def test_isolation_forest_trains_and_flags_outlier(self):
+        for i in range(25):
+            t_extra = make_trainee(f"TR-AN-{i}", f"Normal {i}", self.shifts["A"])
+            add_capaian(t_extra, self.p, [118 + (i % 5)], self.trainer, reject=1 + (i % 2))
+
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            res = train_anomaly_models(save=True)
+            self.assertTrue(res["trained"])
+            self.assertGreaterEqual(res["per_proses"], 1)
+
+            self.assertIsNone(check_capaian_anomaly(self.t, self.p, 120, 2))
+            outlier = check_capaian_anomaly(self.t, self.p, 40, 25)
+            self.assertIsNotNone(outlier)
+            self.assertEqual(outlier["sumber"], "scikit-learn")
+
+    def test_train_ai_models_command(self):
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            call_command("train_ai_models")

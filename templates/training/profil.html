@@ -18,10 +18,11 @@
       <tbody>{% for r in riwayat_shift %}<tr><td>{{ r.mulai|date:"d M Y" }}</td><td>{{ r.selesai|date:"d M Y"|default:"sekarang" }}</td><td>{{ r.shift.nama }}</td><td>{{ r.lini.nama|default:"-" }}</td></tr>
       {% empty %}<tr><td colspan="4" class="muted">Belum ada riwayat shift.</td></tr>{% endfor %}</tbody></table></div>
   <div class="col"><h2 class="sec"># Proses yang Dikuasai</h2>
-    <table class="t"><thead><tr><th>Proses</th><th>Status Kelulusan</th><th>Tanggal</th></tr></thead>
+    <table class="t"><thead><tr><th>Proses</th><th>Status Kelulusan</th><th>Tanggal</th><th>Prediksi AI</th></tr></thead>
       <tbody>{% for p in proses_list %}<tr><td>{{ p.proses.nama }}</td>
-        <td>{% if p.status == 'QUALIFIED' %}● Qualified{% else %}○ Dalam training{% endif %}</td><td>{{ p.tanggal_qualified|date:"d M Y"|default:"-" }}</td></tr>
-      {% empty %}<tr><td colspan="3" class="muted">Belum ada proses.</td></tr>{% endfor %}</tbody></table></div>
+        <td>{% if p.status == 'QUALIFIED' %}● Qualified{% else %}○ Dalam training{% endif %}</td><td>{{ p.tanggal_qualified|date:"d M Y"|default:"-" }}</td>
+        <td>{% if p.ai_risk %}<span class="badge {% if p.ai_risk.level == 'tinggi' %}bad{% elif p.ai_risk.level == 'sedang' %}warn{% else %}ok{% endif %}">{{ p.ai_risk.label }} ({{ p.ai_risk.skor }}%)</span><div class="muted">{{ p.ai_risk.alasan|join:" · " }}{% if p.ai_risk.eta_hari %} · Est. {{ p.ai_risk.eta_hari }} hari lagi{% endif %}</div>{% else %}-{% endif %}</td></tr>
+      {% empty %}<tr><td colspan="4" class="muted">Belum ada proses.</td></tr>{% endfor %}</tbody></table></div>
 </div>
 <div class="right" style="margin-top:16px"><a class="btn primary" href="{% url 'training:evaluasi' t.pk %}">Evaluasi &amp; Cetak Sertifikat →</a></div>
 {% endblock %}

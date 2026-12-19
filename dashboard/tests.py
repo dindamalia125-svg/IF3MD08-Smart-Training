@@ -1,6 +1,8 @@
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from datetime import timedelta
 
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
@@ -64,3 +66,12 @@ class TrainerDashboardTests(TestCase):
         self.assertContains(r, "Segera Habis")
         self.assertNotContains(r, "Masih Lama")
         self.assertContains(r, "Line 2 · Gedung A Lt.2")
+
+    def test_ai_early_warning_panel(self):
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            risk_t = make_trainee("TR-RISK", "Operator Berisiko", self.shifts["A"], self.linis["Line 1"])
+            add_capaian(risk_t, self.proses["PRC-001"], [55, 60, 68, 74], reject=12)
+            r = self.client.get(reverse("dashboard:trainer"))
+            self.assertContains(r, "Early Warning Risiko Training (AI)")
+            self.assertContains(r, "Operator Berisiko")
+            self.assertEqual(r.context["bell"], 0)

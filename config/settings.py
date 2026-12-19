@@ -104,3 +104,6 @@ QUALIFY_THRESHOLD = float(os.environ.get("QUALIFY_THRESHOLD", "0.9"))
 TRAINING_WARNING_RATIO = float(os.environ.get("TRAINING_WARNING_RATIO", "0.9"))
 # Notifikasi finish kontrak (UC-13): kontrak berakhir dalam N hari.
 CONTRACT_WARNING_DAYS = int(os.environ.get("CONTRACT_WARNING_DAYS", "30"))
+
+# Direktori penyimpanan model scikit-learn (Fase 1 ML offline).
+ML_MODELS_DIR = Path(os.environ.get("ML_MODELS_DIR", BASE_DIR / "ml_models"))

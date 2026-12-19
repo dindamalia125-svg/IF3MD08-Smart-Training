@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from accounts.decorators import super_admin_required, trainer_required
+from training.ml import collect_active_risks
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
@@ -88,8 +89,10 @@ def trainer(request):
             parts.append(pt.proses.nama)
         contracts.append({"t": t, "lokasi": " · ".join(parts), "sisa": (t.kontrak_berakhir - today).days})
 
+    ai_risks = collect_active_risks()
     ctx = {
-        "warnings": warnings, "contracts": contracts, "bell": len(warnings) + len(contracts),
+        "warnings": warnings, "contracts": contracts, "ai_risks": ai_risks,
+        "bell": len(warnings) + len(contracts),
         "kpi": {
             "training": Trainee.objects.filter(proses_list__status=ProsesTrainee.Status.TRAINING).distinct().count(),
             "dekat_batas": len(warnings), "kontrak": len(contracts), "sertifikat": Sertifikat.objects.count(),

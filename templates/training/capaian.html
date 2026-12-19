@@ -28,6 +28,16 @@
         <button class="btn sm primary" type="submit" name="timpa" value="1">Ya</button>
         <a class="btn sm" href="{% url 'training:capaian' %}">Batal</a></div>
     {% endif %}
+    {% if konfirmasi_anomali %}
+      <div class="alert warning" role="alert">{% include "partials/icon.html" with name="triangle-alert" %}
+        <strong>Anomali Terdeteksi ({{ konfirmasi_anomali.sumber }}):</strong> {{ konfirmasi_anomali.alasan|join:"; " }}. Tetap simpan data ini?
+        {% if timpa_confirmed %}<input type="hidden" name="timpa" value="1">{% endif %}
+        <div style="margin-top:8px">
+          <button class="btn sm primary" type="submit" name="konfirmasi_anomali" value="1">Tetap Simpan</button>
+          <a class="btn sm" href="{% url 'training:capaian' %}?trainee={{ sel_trainee.pk }}&proses={{ sel_proses.pk }}">Koreksi</a>
+        </div>
+      </div>
+    {% endif %}
     <div class="actions"><a class="btn" href="{% url 'training:capaian' %}">Batal</a><button class="btn primary" type="submit">Simpan</button></div>
   </form>
 
