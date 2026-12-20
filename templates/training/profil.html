@@ -24,5 +24,15 @@
         <td>{% if p.ai_risk %}<span class="badge {% if p.ai_risk.level == 'tinggi' %}bad{% elif p.ai_risk.level == 'sedang' %}warn{% else %}ok{% endif %}">{{ p.ai_risk.label }} ({{ p.ai_risk.skor }}%)</span><div class="muted">{{ p.ai_risk.alasan|join:" · " }}{% if p.ai_risk.eta_hari %} · Est. {{ p.ai_risk.eta_hari }} hari lagi{% endif %}</div>{% else %}-{% endif %}</td></tr>
       {% empty %}<tr><td colspan="4" class="muted">Belum ada proses.</td></tr>{% endfor %}</tbody></table></div>
 </div>
+<div class="card" style="margin-top:16px">
+  <h2 class="sec"># Rekomendasi Penempatan Berikutnya</h2>
+  {% if rekomendasi.items %}
+    <table class="t"><thead><tr><th>Proses</th><th>Lini</th><th>Shift</th><th>Perkiraan Capaian</th><th>Perkiraan Reject</th><th>Alasan</th></tr></thead>
+      <tbody>{% for r in rekomendasi.items %}<tr><td>{{ r.proses }}</td><td>{{ r.lini }}</td><td>{{ r.shift }}</td><td>{{ r.capaian_pct }}%</td><td>{{ r.reject_pct }}%</td><td class="muted">{{ r.alasan|join:" · " }}</td></tr>{% endfor %}</tbody></table>
+    <div class="muted" style="margin-top:8px">Sumber: {{ rekomendasi.sumber }}. Rekomendasi ini pendukung keputusan, bukan keputusan otomatis.</div>
+  {% else %}
+    <div class="muted">{{ rekomendasi.pesan|default:"Belum ada rekomendasi untuk trainee ini." }}</div>
+  {% endif %}
+</div>
 <div class="right" style="margin-top:16px"><a class="btn primary" href="{% url 'training:evaluasi' t.pk %}">Evaluasi &amp; Cetak Sertifikat →</a></div>
 {% endblock %}

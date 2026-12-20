@@ -486,3 +486,94 @@ class MLEvaluasiTests(Base):
             call_command("train_ai_models", "--evaluasi", "--folder", data, "--keluaran", keluaran, stdout=StringIO())
             self.assertTrue((Path(keluaran) / "evaluasi_anomali.md").is_file())
             self.assertTrue((Path(keluaran) / "evaluasi_risiko.json").is_file())
+
+
+class MLRekomendasiTests(Base):
+    def setUp(self):
+        super().setUp()
+        self.tmp = TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.override = override_settings(ML_MODELS_DIR=Path(self.tmp.name))
+        self.override.enable()
+        self.addCleanup(self.override.disable)
+        self.p1, self.p2 = self.proses["PRC-001"], self.proses["PRC-002"]
+        self.line1, self.shift_a = self.linis["Line 1"], self.shifts["A"]
+
+    def test_empirical_bayes_menarik_sampel_kecil_ke_rata_rata_proses(self):
+        from training.ml.recommender import fit_rekomendasi
+
+        sampel = [{"trainee_id": 1, "kode": "PRC-001", "lini_id": 1, "shift_id": 1, "pct": 0.5, "rr": 0.0}]
+        sampel += [{"trainee_id": 2, "kode": "PRC-001", "lini_id": 2, "shift_id": 1, "pct": 1.0, "rr": 0.0}
+                   for _ in range(99)]
+        art = fit_rekomendasi(sampel, k=10)
+        rata_proses = (0.5 + 99 * 1.0) / 100
+        self.assertAlmostEqual(art["proses"]["PRC-001"][0], rata_proses)
+        # n=1, K=10: (1 * 0.5 + 10 * 0.995) / 11
+        self.assertAlmostEqual(art["kombinasi"]["PRC-001|1|1"]["pct"], (0.5 + 10 * rata_proses) / 11)
+        self.assertGreater(art["kombinasi"]["PRC-001|2|1"]["pct"], art["kombinasi"]["PRC-001|1|1"]["pct"])
+
+    def test_proses_yang_sudah_qualified_tidak_direkomendasikan(self):
+        from training.ml import rekomendasi_untuk
+
+        t = make_trainee("TR-501", "Rina Oktavia", self.shift_a, self.line1)
+        add_capaian(t, self.p1, [118, 120, 119, 121], self.trainer)
+        ProsesTrainee.objects.filter(trainee=t, proses=self.p1).update(status=ProsesTrainee.Status.QUALIFIED)
+        other = make_trainee("TR-502", "Tono Wibowo", self.shifts["B"], self.linis["Line 2"])
+        add_capaian(other, self.p2, [95, 101, 99, 100], self.trainer)
+
+        hasil = rekomendasi_untuk(t)
+        self.assertEqual(len(hasil["items"]), 3)
+        self.assertNotIn("PRC-001", [i["kode"] for i in hasil["items"]])
+        self.assertTrue(all(i["alasan"] for i in hasil["items"]))
+
+    def test_tanpa_data_historis_memberi_pesan_bukan_error(self):
+        from training.ml import rekomendasi_untuk
+
+        t = make_trainee("TR-503", "Sari Lestari")
+        hasil = rekomendasi_untuk(t)
+        self.assertEqual(hasil["items"], [])
+        self.assertIn("Belum ada data historis", hasil["pesan"])
+
+    def test_latih_menunggu_data_cukup_lalu_menyimpan_artefak(self):
+        from training.ml import latih_rekomendasi, rekomendasi_untuk
+        from training.ml.features import load_artifact
+        from training.ml.recommender import REKOMENDASI_FILENAME
+
+        self.assertFalse(latih_rekomendasi()["trained"])
+
+        for i in range(10):
+            t = make_trainee(f"TR-6{i:02d}", f"Peserta {i}", self.shift_a, self.line1)
+            add_capaian(t, self.p1 if i % 2 else self.p2, [100 + i, 110, 105, 98, 102, 107, 99, 111, 104, 101,
+                                                           103, 97, 106, 109, 100, 108, 96, 112, 102, 105], self.trainer)
+        res = latih_rekomendasi()
+        self.assertTrue(res["trained"])
+        self.assertIsNotNone(load_artifact(REKOMENDASI_FILENAME))
+
+        baru = make_trainee("TR-699", "Peserta Baru")
+        hasil = rekomendasi_untuk(baru)
+        self.assertEqual(hasil["sumber"], "statistik (Empirical Bayes)")
+        self.assertEqual(len(hasil["items"]), 3)
+
+    def test_beban_dihitung_per_trainee_bukan_per_pasangan(self):
+        from training.ml.recommender import _beban_per_lini_shift
+
+        t1 = make_trainee("TR-701", "Dua Proses", self.shift_a, self.line1)
+        ProsesTrainee.objects.create(trainee=t1, proses=self.p1, mulai=timezone.localdate())
+        ProsesTrainee.objects.create(trainee=t1, proses=self.p2, mulai=timezone.localdate())
+        satu = make_trainee("TR-702", "Satu Proses", self.shift_a, self.line1)
+        ProsesTrainee.objects.create(trainee=satu, proses=self.p2, mulai=timezone.localdate())
+        selesai = make_trainee("TR-703", "Sudah Qualified", self.shift_a, self.line1)
+        ProsesTrainee.objects.create(trainee=selesai, proses=self.p1, mulai=timezone.localdate(),
+                                     status=ProsesTrainee.Status.QUALIFIED)
+
+        beban = _beban_per_lini_shift()
+        self.assertEqual(beban[(self.line1.pk, self.shift_a.pk)], 2)
+
+    def test_profil_menampilkan_kartu_rekomendasi(self):
+        t = make_trainee("TR-801", "Profil Rekomendasi", self.shift_a, self.line1)
+        add_capaian(t, self.p1, [118, 120, 119], self.trainer)
+        other = make_trainee("TR-802", "Pembanding", self.shifts["B"], self.linis["Line 2"])
+        add_capaian(other, self.p2, [95, 101, 99], self.trainer)
+        resp = self.client.get(reverse("training:trainee_profil", args=[t.pk]))
+        self.assertContains(resp, "Rekomendasi Penempatan Berikutnya")
+        self.assertContains(resp, "Perkiraan Capaian")

@@ -4,7 +4,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand, CommandError
 
-from training.ml import train_anomaly_models, train_risk_model
+from training.ml import latih_rekomendasi, train_anomaly_models, train_risk_model
 
 
 class Command(BaseCommand):
@@ -36,6 +36,14 @@ class Command(BaseCommand):
         else:
             self.stdout.write(self.style.WARNING(f"[Anomaly Model] {anom_res['reason']}"))
 
+        rek_res = latih_rekomendasi(save=True)
+        if rek_res["trained"]:
+            self.stdout.write(self.style.SUCCESS(
+                f"[Rekomendasi] Terlatih ({rek_res['samples']} baris capaian) -> {rek_res['path']}"
+            ))
+        else:
+            self.stdout.write(self.style.WARNING(f"[Rekomendasi] {rek_res['reason']}"))
+
         if options["evaluasi"]:
             self._evaluasi(options["folder"], options["keluaran"])
 
@@ -64,3 +72,13 @@ class Command(BaseCommand):
         hasil_risk = evaluasi_risiko(capaian, baca_periode_csv(periode_csv), baca_maks_proses(master), targets)
         md, _ = tulis_evaluasi_risiko(hasil_risk, laporan)
         self.stdout.write(self.style.SUCCESS(f"[Evaluasi Risiko] Tertulis -> {md}"))
+
+        from training.ml.recommender import evaluasi_rekomendasi, render_rekomendasi_markdown
+
+        hasil_rek = evaluasi_rekomendasi()
+        if hasil_rek is None:
+            self.stdout.write(self.style.WARNING("[Evaluasi Rekomendasi] Data database belum cukup; dilewati."))
+        else:
+            md = laporan / "evaluasi_rekomendasi.md"
+            md.write_text(render_rekomendasi_markdown(hasil_rek), encoding="utf-8")
+            self.stdout.write(self.style.SUCCESS(f"[Evaluasi Rekomendasi] Tertulis -> {md}"))
