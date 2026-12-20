@@ -62,56 +62,36 @@ def _linear_slope(values: np.ndarray) -> float:
     return float(np.dot(x_centered, values - values.mean()) / denom)
 
 
-def extract_risk_features(pt, capaian_rows=None, as_of_date=None) -> dict:
-    """Hitung fitur performa (trainee, proses) dari histori Capaian aktif."""
-    if capaian_rows is None:
-        qs = Capaian.objects.filter(trainee=pt.trainee, proses=pt.proses, aktif=True)
-        if as_of_date is not None:
-            qs = qs.filter(tanggal__lte=as_of_date)
-        rows = list(qs.order_by("tanggal", "dibuat"))
-    else:
-        rows = sorted(capaian_rows, key=lambda c: (c.tanggal, c.dibuat))
-        if as_of_date is not None:
-            rows = [c for c in rows if c.tanggal <= as_of_date]
-
-    days_count = len(rows)
-    target = max(float(pt.proses.target_harian or 0), 1.0)
-    maks_hari = int(pt.proses.durasi_maks_hari or 0)
-    ref_date = as_of_date or timezone.localdate()
-    lama_hari = max((ref_date - pt.mulai).days, 0)
+def fitur_risiko(outputs, rejects, target_harian, lama_hari: int, maks_hari: int) -> dict:
+    """Fitur risiko murni dari deret output & reject harian (urut tanggal). Dipakai DB maupun evaluasi CSV."""
+    target = max(float(target_harian or 0), 1.0)
+    maks_hari = int(maks_hari or 0)
     time_ratio = min(lama_hari / maks_hari, 2.0) if maks_hari > 0 else 0.0
+    threshold = float(getattr(settings, "QUALIFY_THRESHOLD", 0.9))
+    days_count = len(outputs)
 
-    if not rows:
+    if not days_count:
         return {
-            "days_count": 0,
-            "mean_pct": 0.0,
-            "recent_pct": 0.0,
-            "slope": 0.0,
-            "cv": 0.0,
-            "reject_rate": 0.0,
-            "time_ratio": time_ratio,
-            "lama_hari": lama_hari,
-            "maks_hari": maks_hari,
-            "eta_hari": None,
-            "vector": [0.0, 0.0, 0.0, 0.0, 0.0, time_ratio, 0.0],
+            "days_count": 0, "mean_pct": 0.0, "recent_pct": 0.0, "slope": 0.0, "cv": 0.0,
+            "reject_rate": 0.0, "time_ratio": time_ratio, "lama_hari": lama_hari, "maks_hari": maks_hari,
+            "eta_hari": None, "vector": [0.0, 0.0, 0.0, 0.0, 0.0, time_ratio, 0.0],
         }
 
-    outputs = np.array([float(c.output) for c in rows], dtype=float)
-    rejects = np.array([float(c.reject) for c in rows], dtype=float)
-    pct_series = outputs / target
+    outs = np.array([float(x) for x in outputs], dtype=float)
+    rej = np.array([float(x) for x in rejects], dtype=float)
+    pct_series = outs / target
 
     mean_pct = float(pct_series.mean())
     recent_pct = float(pct_series[-3:].mean())
     slope = _linear_slope(pct_series)
-    mean_out = float(outputs.mean())
-    cv = float(outputs.std() / mean_out) if mean_out > 0 else 0.0
-    total_units = float(outputs.sum() + rejects.sum())
-    reject_rate = float(rejects.sum() / total_units) if total_units > 0 else 0.0
+    mean_out = float(outs.mean())
+    cv = float(outs.std() / mean_out) if mean_out > 0 else 0.0
+    total_units = float(outs.sum() + rej.sum())
+    reject_rate = float(rej.sum() / total_units) if total_units > 0 else 0.0
 
-    qualify_threshold = float(getattr(settings, "QUALIFY_THRESHOLD", 0.9))
     eta_hari = None
-    if recent_pct < qualify_threshold and slope > 0.005:
-        eta_hari = max(int(round((qualify_threshold - recent_pct) / slope)), 1)
+    if recent_pct < threshold and slope > 0.005:
+        eta_hari = max(int(round((threshold - recent_pct) / slope)), 1)
 
     return {
         "days_count": days_count,
@@ -126,3 +106,23 @@ def extract_risk_features(pt, capaian_rows=None, as_of_date=None) -> dict:
         "eta_hari": eta_hari,
         "vector": [mean_pct, recent_pct, slope, cv, reject_rate, time_ratio, float(days_count)],
     }
+
+
+def extract_risk_features(pt, capaian_rows=None, as_of_date=None) -> dict:
+    """Hitung fitur performa (trainee, proses) dari histori Capaian aktif."""
+    if capaian_rows is None:
+        qs = Capaian.objects.filter(trainee=pt.trainee, proses=pt.proses, aktif=True)
+        if as_of_date is not None:
+            qs = qs.filter(tanggal__lte=as_of_date)
+        rows = list(qs.order_by("tanggal", "dibuat"))
+    else:
+        rows = sorted(capaian_rows, key=lambda c: (c.tanggal, c.dibuat))
+        if as_of_date is not None:
+            rows = [c for c in rows if c.tanggal <= as_of_date]
+
+    ref_date = as_of_date or timezone.localdate()
+    lama_hari = max((ref_date - pt.mulai).days, 0)
+    return fitur_risiko(
+        [c.output for c in rows], [c.reject for c in rows],
+        pt.proses.target_harian, lama_hari, pt.proses.durasi_maks_hari,
+    )

@@ -402,3 +402,87 @@ class MLAnomalyTests(Base):
     def test_train_ai_models_command(self):
         with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
             call_command("train_ai_models")
+
+
+class MLEvaluasiTests(Base):
+    """Fungsi keputusan anomali dan jalur evaluasi offline (scikit-learn)."""
+
+    @staticmethod
+    def _tulis_csv_sintetis(folder):
+        cap = ["emp_no,kode,tanggal,hari_ke,output,reject,anomali"]
+        for e in range(40):
+            for d in range(12):
+                out = 100 + (e % 5) * 2 + d
+                label = ""
+                if e % 9 == 0 and d == 8:
+                    out, label = out * 10, "kali_10"
+                cap.append(f"{1000 + e},P11,2026-01-{d + 1:02d},{d + 1},{out},3,{label}")
+        (folder / "capaian_sintetis.csv").write_text("\n".join(cap) + "\n", encoding="utf-8")
+        per = ["emp_no,kode,kategori,mulai,hari,lulus,rata_reject,skill_efektif"]
+        for e in range(40):
+            lulus = "" if e % 4 == 0 else "2026-01-06"
+            hari = 14 if e % 4 == 0 else 5
+            per.append(f"{1000 + e},P11,Assembly,2026-01-01,{hari},{lulus},0.03,1.0")
+        (folder / "ringkasan_training.csv").write_text("\n".join(per) + "\n", encoding="utf-8")
+
+    def test_vektor_dan_aturan_pasti(self):
+        from training.ml.anomaly import aturan_pasti, anomaly_vector, keputusan_anomali
+
+        hist_o, hist_r = [118, 120, 116, 121, 119], [2, 2, 2, 2, 2]
+        salin = anomaly_vector(119, 2, 120, hist_o, hist_r)  # sama dengan hari sebelumnya
+        self.assertEqual(salin[4], 1.0)
+        self.assertTrue(aturan_pasti(salin))
+        self.assertIsNotNone(keputusan_anomali(salin, False))
+
+        normal = anomaly_vector(121, 2, 120, hist_o, hist_r)
+        self.assertIsNone(keputusan_anomali(normal, False))
+
+        kali10 = anomaly_vector(1200, 2, 120, hist_o, hist_r)
+        self.assertGreaterEqual(kali10[0], 1.5)
+        self.assertEqual(keputusan_anomali(kali10, False)["sumber"], "statistik")
+
+    def test_model_hanya_menandai_bila_deviasi_besar(self):
+        from training.ml.anomaly import anomaly_vector, keputusan_anomali
+
+        hist_o, hist_r = [118, 120, 116, 121, 119], [2, 2, 2, 2, 2]
+        turun = anomaly_vector(40, 25, 120, hist_o, hist_r)  # deviasi lebih dari 50% dari histori
+        self.assertIsNone(keputusan_anomali(turun, False))  # tanpa model, tidak ditandai
+        self.assertEqual(keputusan_anomali(turun, True)["sumber"], "scikit-learn")
+
+        kecil = anomaly_vector(100, 2, 120, hist_o, hist_r)  # deviasi kecil: tetap wajar walau model menandai
+        self.assertIsNone(keputusan_anomali(kecil, True))
+
+    def test_evaluasi_anomali_dan_risiko_dari_csv(self):
+        from training.ml.evaluasi_ml import (
+            baca_capaian_csv, baca_periode_csv, evaluasi_anomali, evaluasi_risiko,
+        )
+
+        with TemporaryDirectory() as tmp:
+            folder = Path(tmp)
+            self._tulis_csv_sintetis(folder)
+            capaian = baca_capaian_csv(folder / "capaian_sintetis.csv")
+            targets = {"P11": 100.0}
+            hasil = evaluasi_anomali(capaian, targets)
+            self.assertEqual(len(hasil["metode"]), 5)
+            for m in hasil["metode"]:
+                self.assertTrue(0.0 <= m["f1"] <= 1.0)
+            risiko = evaluasi_risiko(
+                capaian, baca_periode_csv(folder / "ringkasan_training.csv"), {"P11": 14}, targets,
+            )
+            self.assertEqual(len(risiko["metode"]), 3)
+            self.assertGreater(risiko["positif"], 0)
+
+    def test_perintah_evaluasi_gagal_jelas_bila_data_belum_ada(self):
+        from django.core.management.base import CommandError
+
+        with TemporaryDirectory() as data, TemporaryDirectory() as keluaran:
+            with self.assertRaisesMessage(CommandError, "buat_capaian_sintetis"):
+                call_command("train_ai_models", "--evaluasi", "--folder", data, "--keluaran", keluaran)
+
+    def test_perintah_evaluasi_menulis_laporan(self):
+        with TemporaryDirectory() as data, TemporaryDirectory() as keluaran, \
+                override_settings(ML_MODELS_DIR=Path(data) / "model"):
+            self._tulis_csv_sintetis(Path(data))
+            call_command("train_ai_models", "--evaluasi", "--folder", data, "--keluaran", keluaran, stdout=StringIO())
+            self.assertTrue((Path(keluaran) / "evaluasi_anomali.md").is_file())
+            self.assertTrue((Path(keluaran) / "evaluasi_risiko.json").is_file())

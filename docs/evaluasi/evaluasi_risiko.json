@@ -1,0 +1,48 @@
+{
+  "porsi_awal": 0.3,
+  "min_hari": 3,
+  "jumlah_sampel": 976,
+  "positif": 67,
+  "validasi": "StratifiedGroupKFold 5-fold per trainee",
+  "fitur": [
+    "mean_pct_target",
+    "recent_pct_target",
+    "slope_pct_target",
+    "cv_output",
+    "reject_rate",
+    "time_ratio",
+    "days_count"
+  ],
+  "metode": [
+    {
+      "nama": "Aturan dashboard (lama >= 90% durasi)",
+      "tp": 0,
+      "fp": 0,
+      "fn": 67,
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": 0.0
+    },
+    {
+      "nama": "Statistik (heuristik)",
+      "tp": 1,
+      "fp": 0,
+      "fn": 66,
+      "precision": 1.0,
+      "recall": 0.015,
+      "f1": 0.029,
+      "roc_auc": 0.864
+    },
+    {
+      "nama": "Regresi logistik (scikit-learn)",
+      "tp": 54,
+      "fp": 193,
+      "fn": 13,
+      "precision": 0.219,
+      "recall": 0.806,
+      "f1": 0.344,
+      "roc_auc": 0.869
+    }
+  ],
+  "seed": 42
+}
