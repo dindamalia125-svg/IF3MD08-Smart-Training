@@ -16,6 +16,13 @@
 {% if not has_data %}
 <div class="empty">Belum ada data pelatihan untuk periode ini.<br>Dashboard akan terisi setelah Trainer menginput capaian harian.</div>
 {% else %}
+{% if insight %}
+<div class="card" style="margin-top:16px">
+  <h2 class="sec"># Ringkasan Insight {{ periode_label }}</h2>
+  <ul style="margin:0;padding-left:20px">{% for kalimat in insight.narasi %}<li>{{ kalimat }}</li>{% endfor %}</ul>
+  <div class="muted" style="margin-top:8px">{{ insight.catatan }}</div>
+</div>
+{% endif %}
 <div class="row">
   <div class="col"><h2 class="sec"># Output &amp; Reject Harian</h2>
     <div class="card chart">{% if ada_capaian_periode %}<canvas id="chartHarian"></canvas>{% else %}<span class="muted">Belum ada capaian pada periode ini.</span>{% endif %}</div></div>

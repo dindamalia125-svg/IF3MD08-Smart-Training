@@ -7,6 +7,7 @@ from django.shortcuts import render
 from django.utils import timezone
 
 from accounts.decorators import super_admin_required, trainer_required
+from reports.insights import hitung_insight
 from training.ml import collect_active_risks
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
 
@@ -60,6 +61,7 @@ def super_admin(request):
         "chart_proses": {"labels": [p["proses__nama"] for p in per_proses], "output": [p["output"] for p in per_proses]},
         "ada_capaian_periode": bool(harian),
         "sertifikat_terbaru": Sertifikat.objects.select_related("trainee", "proses", "dicetak_oleh")[:5],
+        "insight": hitung_insight(start, end) if has_data else None,
     }
     return render(request, "dashboard/super_admin.html", ctx)
 
