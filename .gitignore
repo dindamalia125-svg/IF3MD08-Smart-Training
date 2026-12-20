@@ -7,6 +7,7 @@ staticfiles/
 .env
 .obsidian/
 logs/
+ml_models/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
 

@@ -5,6 +5,7 @@
 <h2 class="sec">Unggah dokumen recruitment (Word / PDF)</h2>
 {% include "partials/dropzone.html" %}
 </form>
+{% if error %}<div class="alert warning" role="alert">{% include "partials/icon.html" with name="triangle-alert" %} {{ error }}</div>{% endif %}
 
 {% if rows %}
 <h2 class="sec"># Hasil Parsing AI (rekomendasi, dapat diperbaiki)</h2>

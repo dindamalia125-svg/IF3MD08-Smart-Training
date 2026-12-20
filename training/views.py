@@ -19,6 +19,7 @@ from master.models import Proses, Shift
 from .ai_parser import parse_manpower
 from .evaluasi import evaluasi_trainee
 from .forms import CapaianForm
+from .ml import check_capaian_anomaly, predict_proses_risk
 from .models import Capaian, ProsesTrainee, RiwayatShift, Sertifikat, Trainee
 from .pdf import build_certificates_pdf
 from io import BytesIO
@@ -98,18 +99,27 @@ def capaian(request):
                 ctx["konfirmasi_timpa"] = True
                 sel_trainee, sel_proses = d["trainee"], d["proses"]
             else:
-                with transaction.atomic():
-                    if existing:
-                        existing.aktif = False
-                        existing.save(update_fields=["aktif"])
-                    Capaian.objects.create(trainee=d["trainee"], proses=d["proses"], tanggal=d["tanggal"],
-                                           output=d["output"], reject=d["reject"], dicatat_oleh=request.user)
-                    ProsesTrainee.objects.get_or_create(trainee=d["trainee"], proses=d["proses"],
-                                                        defaults={"mulai": d["tanggal"]})
-                log(request.user, "Input data", "Capaian harian",
-                    f"{d['trainee'].emp_no} · {d['proses'].nama} · output {d['output']}, reject {d['reject']}")
-                messages.success(request, "Capaian tersimpan, riwayat sebelumnya tidak dihapus")
-                return redirect(f"{reverse('training:capaian')}?trainee={d['trainee'].pk}&proses={d['proses'].pk}")
+                anomali = None if request.POST.get("konfirmasi_anomali") else check_capaian_anomaly(
+                    d["trainee"], d["proses"], d["output"], d["reject"]
+                )
+                if anomali:
+                    ctx["konfirmasi_anomali"] = anomali
+                    ctx["timpa_confirmed"] = bool(request.POST.get("timpa"))
+                    sel_trainee, sel_proses = d["trainee"], d["proses"]
+                else:
+                    with transaction.atomic():
+                        if existing:
+                            existing.aktif = False
+                            existing.save(update_fields=["aktif"])
+                        Capaian.objects.create(trainee=d["trainee"], proses=d["proses"], tanggal=d["tanggal"],
+                                               output=d["output"], reject=d["reject"], dicatat_oleh=request.user)
+                        ProsesTrainee.objects.get_or_create(trainee=d["trainee"], proses=d["proses"],
+                                                            defaults={"mulai": d["tanggal"]})
+                    note = " (anomali dikonfirmasi)" if request.POST.get("konfirmasi_anomali") else ""
+                    log(request.user, "Input data", "Capaian harian",
+                        f"{d['trainee'].emp_no} · {d['proses'].nama} · output {d['output']}, reject {d['reject']}{note}")
+                    messages.success(request, "Capaian tersimpan, riwayat sebelumnya tidak dihapus")
+                    return redirect(f"{reverse('training:capaian')}?trainee={d['trainee'].pk}&proses={d['proses'].pk}")
         else:
             ctx["error"] = form.first_error()
             sel_trainee = form.fields["trainee"].queryset.filter(pk=request.POST.get("trainee") or 0).first()
@@ -186,10 +196,13 @@ def trainee_shift_update(request, pk):
 @trainer_required
 def trainee_profil(request, pk):
     t = get_object_or_404(Trainee.objects.select_related("shift", "lini"), pk=pk)
+    proses_list = list(t.proses_list.select_related("proses"))
+    for pt in proses_list:
+        pt.ai_risk = predict_proses_risk(pt) if pt.status == ProsesTrainee.Status.TRAINING else None
     return render(request, "training/profil.html", {
         "t": t, "q": request.GET.get("q", t.emp_no),
         "riwayat_shift": t.riwayat_shift.select_related("shift", "lini"),
-        "proses_list": t.proses_list.select_related("proses"),
+        "proses_list": proses_list,
     })
 
 
