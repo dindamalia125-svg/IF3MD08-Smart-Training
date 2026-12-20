@@ -1,5 +1,6 @@
 import io
 import json
+import unittest
 from unittest import mock
 
 from django.core.files.uploadedfile import SimpleUploadedFile
@@ -11,6 +12,7 @@ from accounts.models import AuditLog
 from ai_parser.ml import header_model
 from ai_parser.forms import DocumentUploadForm
 from ai_parser.models import Manpower
+from ai_parser.ocr import ocr_tersedia
 from ai_parser.pdf_parser import parse_pdf
 from ai_parser.word_parser import parse_docx, split_department, validate_record
 from training.factories import make_admin, make_master, make_trainer
@@ -193,17 +195,97 @@ class ParsePdfTests(SimpleTestCase):
         self.assertEqual(pick(pdf["accepted"])[0][:2], ("98420", "Alya Dzihni"))
         self.assertEqual(pick(pdf["accepted"]), pick(word["accepted"]))
 
-    def test_scanned_pdf_without_text_gives_clear_error(self):
-        with self.assertRaisesMessage(ValueError, "hasil scan"):
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=False)
+    def test_scanned_pdf_without_ocr_gives_clear_error(self, _tersedia):
+        with self.assertRaisesMessage(ValueError, "requirements-ocr.txt"):
             parse_pdf(make_pdf([]))
 
     def test_pdf_without_employee_rows(self):
+        teks = ["Surat biasa tanpa tabel karyawan. Lampiran daftar karyawan baru terlampir pada dokumen terpisah.",
+                "Demikian surat ini kami sampaikan untuk diproses sebagaimana mestinya."]
         with self.assertRaisesMessage(ValueError, "Baris karyawan tidak ditemukan"):
-            parse_pdf(make_pdf(["Surat biasa tanpa tabel karyawan"]))
+            parse_pdf(make_pdf(teks))
 
     def test_corrupt_pdf(self):
         with self.assertRaisesMessage(ValueError, "rusak"):
             parse_pdf(io.BytesIO(b"%PDF-1.4 ini bukan pdf yang benar"))
+
+
+OCR_TEXT = ("1 98420 Alya Dzihni Female 2700 / Haemo Normal Operator Contract\n"
+            "2 98421 Andini Female 2700 / Haemo Normal Operator Contract")
+
+
+def _box(x0, y0, x1, y1):
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+
+class OcrPdfTests(SimpleTestCase):
+    @mock.patch("ai_parser.pdf_parser.ocr_pdf", return_value=(OCR_TEXT, {"halaman": 1}))
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=True)
+    def test_scan_is_read_with_ocr_and_flagged_for_review(self, _tersedia, _ocr):
+        r = parse_pdf(make_pdf([]))
+        self.assertEqual([x["employee_number"] for x in r["accepted"]], ["98420", "98421"])
+        self.assertTrue(any("OCR" in w for w in r["warnings"]))
+
+    @mock.patch("ai_parser.pdf_parser.ocr_pdf", return_value=("", {"halaman": 1}))
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=True)
+    def test_ocr_without_text_gives_error(self, _tersedia, _ocr):
+        with self.assertRaisesMessage(ValueError, "OCR tidak menemukan teks"):
+            parse_pdf(make_pdf([]))
+
+    def test_ocr_lines_keep_column_gaps(self):
+        from ai_parser.ocr import baris_dari_kotak
+
+        hasil = [
+            [_box(10, 10, 60, 30), "98420", 0.9],
+            [_box(80, 12, 200, 32), "Alya Dzihni", 0.9],
+            [_box(500, 11, 560, 31), "Haemo", 0.9],
+            [_box(10, 60, 60, 80), "98421", 0.9],
+            [_box(80, 61, 150, 81), "Andini", 0.9],
+        ]
+        self.assertEqual(baris_dari_kotak(hasil), ["98420 Alya Dzihni  Haemo", "98421 Andini"])
+
+    @unittest.skipUnless(ocr_tersedia(), "dependensi OCR (requirements-ocr.txt) belum terpasang")
+    def test_real_ocr_reads_rendered_scan(self):
+        from PIL import Image, ImageDraw, ImageFont
+
+        from ai_parser.ocr import ocr_pdf
+
+        img = Image.new("RGB", (2480, 3508), "white")
+        draw = ImageDraw.Draw(img)
+        font = ImageFont.load_default(size=44)
+        isi = [["98420", "Alya Dzihni", "2700 / Haemo", "Operator"],
+               ["98421", "Andini", "2700 / Haemo", "Operator"],
+               ["41411", "Budi Santoso", "1340 / Tech4", "Engineer"]]
+        for baris, row in enumerate(isi):
+            for kolom, teks in zip([80, 300, 900, 1700], row):
+                draw.text((kolom, 200 + baris * 120), teks, fill="black", font=font)
+        buf = io.BytesIO()
+        img.save(buf, "PDF", resolution=300.0)
+        teks, info = ocr_pdf(buf.getvalue())
+        self.assertEqual(info["halaman"], 1)
+        for emp in ("98420", "98421", "41411"):
+            self.assertIn(emp, teks)
+
+
+class PdfColumnFallbackTests(SimpleTestCase):
+    def test_optional_number_column_is_accepted(self):
+        r = parse_pdf(make_pdf(["98420 Alya Dzihni Female 2700 / Haemo Normal Operator Contract",
+                                "98421 Andini Female 2700 / Haemo Normal Operator Contract"]))
+        self.assertEqual([x["source_row"] for x in r["accepted"]], [1, 2])
+
+    def test_ml_header_mapping_reads_reordered_columns(self):
+        lines = [
+            "Nama Karyawan      Emp No      Sect/Dept       Shift      Posisi      Status",
+            "Rizky Insani       20366       1340 / Tech4    Normal     Engineer    Contract",
+            "Alya Dzihni        98420       2700 / Haemo    Normal     Operator    Contract",
+            "Andini             98421       2700 / Haemo    Normal     Operator    Contract",
+        ]
+        r = parse_pdf(make_pdf(lines))
+        self.assertEqual(r["summary"]["header_source"], "AI")
+        self.assertEqual([x["employee_number"] for x in r["accepted"]], ["98420", "98421"])
+        self.assertEqual([x["employee_number"] for x in r["rejected"]], ["20366"])
+        self.assertTrue(any("model ML" in w for w in r["warnings"]))
 
 
 class SplitDepartmentTests(SimpleTestCase):

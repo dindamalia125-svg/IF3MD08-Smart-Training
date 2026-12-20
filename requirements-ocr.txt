@@ -1,0 +1,3 @@
+# Opsional: OCR untuk PDF hasil scan (ai_parser/ocr.py). Tanpa ini, PDF scan ditolak dengan pesan jelas.
+pypdfium2>=4.0
+rapidocr-onnxruntime>=1.3
