@@ -65,6 +65,23 @@ AI dibangun sendiri dengan **scikit-learn**, tanpa API AI pihak ketiga dan tanpa
 - Latih ulang dan buat laporan: `python manage.py latih_model_header`. Bila file model belum ada, model dilatih otomatis di memori saat pertama dipakai.
 - Hasil selalu berupa rekomendasi: keputusan data tetap oleh aturan (`validate_record`) dan konfirmasi Trainer di preview.
 
+### Fitur AI training (scikit-learn dan statistik, offline)
+Semua model dilatih lewat `python manage.py train_ai_models` (artefak di `ml_models/`, tidak di-commit). Bila artefak belum ada
+atau data historis belum cukup, fitur memakai aturan statistik (hybrid). Laporan evaluasi: `python manage.py train_ai_models --evaluasi`
+menulis `docs/evaluasi/` (butuh dataset dari `buat_capaian_sintetis`).
+
+| Fitur | Metode | Tempat di aplikasi | Hasil evaluasi (data sintetis) |
+|---|---|---|---|
+| Early warning risiko gagal/terlambat | Regresi logistik (fallback heuristik) | Dashboard Trainer, profil trainee | ROC-AUC 0,869 vs heuristik 0,864 pada 30% masa training |
+| Deteksi anomali capaian | IsolationForest per proses + aturan pasti (hybrid) | Konfirmasi sebelum simpan di Input Capaian | F1 0,674 vs aturan histori tanpa model 0,187 |
+| Rekomendasi penempatan | Empirical Bayes per proses-lini-shift + penalti beban | Profil trainee (Top 3) | Setara baseline per proses; data sintetis tidak memuat efek lini/shift |
+| Ringkasan insight | Agregasi ORM + template kalimat | Dashboard Super Admin, ekspor PDF/Excel | Angka diuji sama dengan query ORM |
+
+### OCR PDF hasil scan (opsional)
+`pip install -r requirements-ocr.txt` (pypdfium2 + rapidocr-onnxruntime, tanpa instal Tesseract). PDF dengan teks digital kurang dari
+80 karakter per halaman dibaca lewat OCR (maks. 15 halaman) dan preview menampilkan peringatan untuk memeriksa ejaan nama dan Emp No.
+Bila urutan kolom PDF tidak standar, header dikenali model klasifikasi header yang sama.
+
 ## Data training sintetis
 `python manage.py buat_capaian_sintetis` membangkitkan trainee, riwayat proses, dan capaian harian dari Manpower Data,
 Manpower Loading, dan master proses (`training/sintetis.py`). Polanya meniru training log asli: kurva belajar eksponensial,

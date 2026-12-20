@@ -22,6 +22,10 @@ flowchart LR
     T --> AP[ai_parser: upload Word/PDF]
     AP --> LD[loading_parser.py: Manpower Loading xlsx]
     AP --> ML[ml/header_model.py: scikit-learn]
+    T --> TML[ml/: risiko, anomali, rekomendasi]
+    AP --> OCR[ocr.py: OCR PDF scan, opsional]
+    R --> INS[insights.py: ringkasan template]
+    D --> INS
     T --> PDF[pdf.py reportlab]
     R --> X[openpyxl / reportlab]
     A --> AU[(AuditLog)]

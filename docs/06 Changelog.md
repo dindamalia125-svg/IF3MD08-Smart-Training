@@ -45,3 +45,11 @@
 - Jalankan `python manage.py migrate` lalu `python manage.py seed_demo --tanpa-akun`.
 - **Data training sintetis.** Perintah baru `python manage.py buat_capaian_sintetis [--seed 2026] [--anomali 0.008]` (`training/sintetis.py`): mengganti Trainee/ProsesTrainee/Capaian/Sertifikat dengan data sintetis dari Manpower Data (Operator), Manpower Loading (proses saat ini), dan master proses (estimasi hari capai target, jendela kualifikasi, batas reject dari `master_proses.csv`). Hasil contoh: 552 trainee, 957 periode training (853 lulus), sekitar 20.600 capaian harian, 161 salah input berlabel. Median hari sampai lulus sesuai estimasi master (Coiling 44 vs 45 hari).
 - Ekspor dataset ke `training/artefak/` (diabaikan git): `capaian_sintetis.csv`, `ringkasan_training.csv`, `label_anomali.csv`, `profil_operator.csv` (kemampuan laten, hanya untuk evaluasi model). Tidak ada migrasi baru.
+
+## 2026-12-20
+- Fase 1: deteksi anomali capaian hybrid (fitur histori 5 hari, IsolationForest per proses, aturan pasti), evaluasi offline anomali dan risiko (`train_ai_models --evaluasi`).
+- Fase 2: OCR untuk PDF hasil scan (opsional, `requirements-ocr.txt`); kolom No di PDF kini opsional; fallback pemetaan header ML bila urutan kolom tidak standar.
+- Fase 3: rekomendasi penempatan Top 3 di profil trainee (Empirical Bayes + penalti beban lini/shift).
+- Fase 4: ringkasan insight otomatis di dashboard Super Admin, PDF, dan sheet Ringkasan pada Excel.
+- Tidak ada migrasi baru. Dependensi baru: scikit-learn, numpy, joblib.
+
