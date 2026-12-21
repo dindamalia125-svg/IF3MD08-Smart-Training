@@ -23,3 +23,8 @@
 ## 2026-11-10
 - Perbaikan pembacaan DOC (tanggal masuk karyawan baru): sebelumnya hanya kalimat persis "shall join <Bulan> <tgl> <tahun>" yang dikenali, sehingga "shall join **on** ...", "Date of commencement: 06/08/2026", "Tanggal masuk: 6 Agustus 2026", dll. menghasilkan DOC kosong. Kini `extract_join_date_from_text` membaca banyak frasa dan format (Inggris/Indonesia, angka, ISO), mencari di paragraf dan tabel, mendukung kolom DOC per baris, dan memakai AI (`find_join_date_with_ai`) bila aturan gagal dan `ANTHROPIC_API_KEY` ada.
 - DOC otomatis dari keterangan "New Recruitment": jika kalimat join/DOC tidak ada, tanggal diambil dari Subject (mis. "New Recruitment on September 03rd 2026"). Diuji dengan Format_to_Section_03_September_2026.docx.
+
+## 2026-12-21
+- Database diganti dari SQLite ke MySQL/MariaDB: `DATABASES` di `config/settings.py` memakai `django.db.backends.mysql` (utf8mb4, `STRICT_TRANS_TABLES`) dengan konfigurasi dari env `DB_*`; `mysqlclient` ditambahkan ke `requirements.txt`. Tidak ada migrasi baru. Semua migrasi dan 118 tes lulus di MariaDB 10.11.
+- Langkah awal: buat database `CREATE DATABASE sta_db CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;`, lalu `pip install -r requirements.txt` dan `python manage.py migrate`. Data lama di `db.sqlite3` tidak ikut pindah otomatis.
+- Pesan `seed_demo` untuk mengulang seed kini menyebut `manage.py flush`.
