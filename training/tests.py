@@ -1,4 +1,4 @@
-from datetime import timedelta
+from datetime import date, timedelta
 from io import StringIO
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -17,6 +17,7 @@ from training.ai_parser import parse_manpower
 from training.factories import add_capaian, make_admin, make_master, make_trainee, make_trainer
 from training.ml import check_capaian_anomaly, collect_active_risks, predict_proses_risk, train_anomaly_models, train_risk_model
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
+from training.pdf import build_certificates_pdf
 
 
 class Base(TestCase):
@@ -322,6 +323,19 @@ class SeedAnalitikTests(TestCase):
         trainee = Trainee.objects.filter(aktif=True).first()
         self.assertTrue(rekomendasi_untuk(trainee)["items"])
         self.assertIn("Pemeriksaan fitur AI", self.output.getvalue())
+
+    def test_sertifikat_dummy_untuk_proses_yang_lulus_sejak_tiga_bulan_lalu(self):
+        hari = timezone.localdate()
+        bulan = hari.month - 3
+        sejak = date(hari.year - (1 if bulan < 1 else 0), bulan + 12 if bulan < 1 else bulan, 1)
+        lulus = ProsesTrainee.objects.filter(status="QUALIFIED", tanggal_qualified__gte=sejak)
+        self.assertGreater(lulus.count(), 0)
+        self.assertEqual(Sertifikat.objects.count(), lulus.count())
+        sert = Sertifikat.objects.select_related("trainee", "proses").first()
+        self.assertTrue(lulus.filter(trainee=sert.trainee, proses=sert.proses, tanggal_qualified=sert.tanggal).exists())
+        self.assertGreater(sert.rata_output, 0)
+        self.assertTrue(sert.nomor.startswith(f"CERT-{sert.tanggal.year}-"))
+        self.assertGreater(len(build_certificates_pdf([sert])), 1000)
 
     def test_tidak_menimpa_data_yang_sudah_ada_tanpa_reset(self):
         jumlah = Capaian.objects.count()

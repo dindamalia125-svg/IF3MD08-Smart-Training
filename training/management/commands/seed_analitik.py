@@ -1,16 +1,19 @@
 """Satu perintah untuk mengisi data dummy semua fitur analitik AI dari Manpower Data."""
-from datetime import timedelta
+from datetime import date, timedelta
 
 from django.conf import settings
 from django.core.management import call_command
 from django.core.management.base import BaseCommand, CommandError
+from django.db import transaction
+from django.db.models import Avg
 from django.utils import timezone
 
 from ai_parser.models import Manpower
 from master.models import Proses
 from reports.insights import hitung_insight
 from training.ml import check_capaian_anomaly, collect_active_risks, rekomendasi_untuk
-from training.models import Capaian, ProsesTrainee, Trainee
+from accounts.models import User
+from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
 
 
 class Command(BaseCommand):
@@ -23,6 +26,10 @@ class Command(BaseCommand):
                             help="Ganti Trainee, Capaian, dan Sertifikat yang sudah ada dengan data dummy baru.")
         parser.add_argument("--seed", type=int, default=2026, help="Seed acak (hasil sama untuk seed yang sama).")
         parser.add_argument("--anomali", type=float, default=0.008, help="Rasio capaian yang disisipi salah input.")
+        parser.add_argument("--sertifikat-sejak", metavar="YYYY-MM-DD",
+                            help="Terbitkan sertifikat dummy untuk proses yang lulus sejak tanggal ini "
+                                 "(bawaan: tanggal 1, tiga bulan sebelum bulan ini).")
+        parser.add_argument("--tanpa-sertifikat", action="store_true", help="Jangan membuat sertifikat dummy.")
 
     def handle(self, *args, **opts):
         if not Manpower.objects.exists() or not Proses.objects.exists():
@@ -34,7 +41,32 @@ class Command(BaseCommand):
         call_command("buat_capaian_sintetis", seed=opts["seed"], anomali=opts["anomali"],
                      stdout=self.stdout, stderr=self.stderr)
         call_command("train_ai_models", stdout=self.stdout, stderr=self.stderr)
+        if not opts["tanpa_sertifikat"]:
+            self.buat_sertifikat(opts["sertifikat_sejak"])
         self.ringkasan()
+
+    def buat_sertifikat(self, sejak):
+        """Satu sertifikat untuk tiap proses yang lulus sejak tanggal tertentu, bernomor urut per tahun menurut tanggal lulus."""
+        today = timezone.localdate()
+        if sejak:
+            try:
+                sejak = date.fromisoformat(sejak)
+            except ValueError:
+                raise CommandError("--sertifikat-sejak harus berformat YYYY-MM-DD, mis. 2026-09-01")
+        else:
+            bulan = today.month - 3
+            sejak = date(today.year - (1 if bulan < 1 else 0), bulan + 12 if bulan < 1 else bulan, 1)
+        trainer = User.objects.filter(role=User.Role.TRAINER, is_active=True).order_by("id").first()
+        lulus = (ProsesTrainee.objects.filter(status=ProsesTrainee.Status.QUALIFIED, tanggal_qualified__gte=sejak)
+                 .select_related("trainee", "proses").order_by("tanggal_qualified", "id"))
+        with transaction.atomic():
+            for pt in lulus:
+                rata = (Capaian.objects.filter(trainee=pt.trainee, proses=pt.proses, aktif=True,
+                                               tanggal__lte=pt.tanggal_qualified).aggregate(r=Avg("output"))["r"] or 0)
+                Sertifikat.objects.create(
+                    nomor=Sertifikat.nomor_berikutnya(pt.tanggal_qualified.year), trainee=pt.trainee, proses=pt.proses,
+                    tanggal=pt.tanggal_qualified, dicetak_oleh=trainer, rata_output=round(rata))
+        self.stdout.write(f"Sertifikat dummy: {lulus.count()} sertifikat untuk proses yang lulus sejak {sejak:%d-%m-%Y}.")
 
     def ringkasan(self):
         """Periksa tiap fitur AI dengan fungsi yang dipakai halaman aplikasi, supaya kelihatan ada isinya."""
@@ -65,6 +97,8 @@ class Command(BaseCommand):
         self.stdout.write(f"  Ringkasan insight     : {len(insight['narasi'])} kalimat bulan ini "
                           f"({insight['periode_baris']} baris capaian) -> dashboard Super Admin dan laporan")
 
+        sert = Sertifikat.objects.count()
+        self.stdout.write(f"  Sertifikat            : {sert} sertifikat -> dashboard dan halaman evaluasi trainee")
         batas = today + timedelta(days=settings.CONTRACT_WARNING_DAYS)
         kontrak = Trainee.objects.filter(aktif=True, kontrak_berakhir__range=(today, batas)).count()
         self.stdout.write(f"  Notifikasi kontrak    : {kontrak} trainee berakhir kontrak <= {settings.CONTRACT_WARNING_DAYS} hari")

@@ -55,3 +55,4 @@
 
 ## 2026-12-22
 - Perintah `seed_analitik`: mengisi data dummy untuk semua fitur analitik AI dari Manpower Data (menjalankan `buat_capaian_sintetis` lalu `train_ai_models`) dan menampilkan hasil periksa tiap fitur. Menolak menimpa data yang sudah ada kecuali dengan `--reset`. Tidak ada migrasi baru.
+- `seed_analitik` juga menerbitkan sertifikat dummy untuk proses yang lulus sejak tiga bulan lalu (opsi `--sertifikat-sejak`, `--tanpa-sertifikat`).
