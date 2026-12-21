@@ -1,6 +1,6 @@
 ---
 tags: [ai-context, STA]
-updated: 2026-10-25
+updated: 2026-12-21
 ---
 # STA: Smart Training Analytics Platform (IF3MD08)
 
@@ -9,7 +9,7 @@ capaian harian, evaluasi kualifikasi, sertifikat PDF, dan laporan.
 Bahasa UI, nama model, dan nama field: **Bahasa Indonesia**.
 
 ## Stack
-Django 5.2, SQLite, reportlab (PDF), openpyxl (Excel), python-docx,
+Django 5.2, MySQL/MariaDB (`mysqlclient`; konfigurasi lewat env `DB_*`), reportlab (PDF), openpyxl (Excel), python-docx,
 Chart.js via CDN. Tanpa DRF/JS framework; template server-side.
 AI: Anthropic API dipanggil lewat `urllib` (bukan SDK) di `training/ai_parser.py`,
 model dari env `ANTHROPIC_MODEL`. Tanpa API key → fallback parser regex.

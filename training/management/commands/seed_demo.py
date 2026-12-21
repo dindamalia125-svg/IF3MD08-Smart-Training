@@ -32,7 +32,7 @@ class Command(BaseCommand):
         shifts, linis, proses = make_master()
 
         if Trainee.objects.exists():
-            self.stdout.write("Data trainee sudah ada, seed dilewati. Hapus db.sqlite3 untuk mengulang dari awal.")
+            self.stdout.write("Data trainee sudah ada, seed dilewati. Jalankan `python manage.py flush` untuk mengulang dari awal.")
             return
 
         def mk(emp_no, nama, shift, lini, **kw):
