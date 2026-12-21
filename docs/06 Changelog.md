@@ -53,3 +53,5 @@
 - Fase 4: ringkasan insight otomatis di dashboard Super Admin, PDF, dan sheet Ringkasan pada Excel.
 - Tidak ada migrasi baru. Dependensi baru: scikit-learn, numpy, joblib.
 
+## 2026-12-22
+- Perintah `seed_analitik`: mengisi data dummy untuk semua fitur analitik AI dari Manpower Data (menjalankan `buat_capaian_sintetis` lalu `train_ai_models`) dan menampilkan hasil periksa tiap fitur. Menolak menimpa data yang sudah ada kecuali dengan `--reset`. Tidak ada migrasi baru.

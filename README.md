@@ -11,7 +11,8 @@ python manage.py seed_demo          # akun + master proses + data manpower (opsi
 python manage.py seed_demo --reset  # hapus data lama (trainee, capaian, sertifikat, manpower, proses, shift, lini) lalu isi ulang
 python manage.py seed_demo --tanpa-akun   # isi data saja, tanpa membuat akun demo (akun sendiri tidak ditimpa)
 python manage.py seed_demo --tanpa-akun --loading <MP_Loading.xlsx>   # muat Manpower Loading dari file asli (lokal)
-python manage.py buat_capaian_sintetis   # data training sintetis: trainee, proses, capaian harian (mengganti yang ada)
+python manage.py seed_analitik      # data dummy semua fitur analitik AI + latih model, satu langkah (--reset untuk mengganti data lama)
+python manage.py buat_capaian_sintetis   # hanya data training sintetis: trainee, proses, capaian harian (mengganti yang ada)
 python manage.py runserver
 ```
 Buka http://127.0.0.1:8000 .
@@ -83,6 +84,10 @@ menulis `docs/evaluasi/` (butuh dataset dari `buat_capaian_sintetis`).
 Bila urutan kolom PDF tidak standar, header dikenali model klasifikasi header yang sama.
 
 ## Data training sintetis
+`python manage.py seed_analitik` menjalankan `buat_capaian_sintetis` lalu `train_ai_models` sekaligus, dan menampilkan hasil
+periksa tiap fitur (deteksi dini risiko, anomali input, rekomendasi, insight, notifikasi kontrak). Data trainee/capaian yang sudah ada
+tidak ditimpa kecuali memakai `--reset`.
+
 `python manage.py buat_capaian_sintetis` membangkitkan trainee, riwayat proses, dan capaian harian dari Manpower Data,
 Manpower Loading, dan master proses (`training/sintetis.py`). Polanya meniru training log asli: kurva belajar eksponensial,
 reject menurun, hari kerja Senin-Jumat dengan ketidakhadiran, lulus menurut aturan form (rata-rata output di 2/5 hari

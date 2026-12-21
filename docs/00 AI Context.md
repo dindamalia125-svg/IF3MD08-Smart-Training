@@ -15,6 +15,7 @@ AI: scikit-learn (model sendiri, tanpa API pihak ketiga). Klasifikasi header di 
 (`header_dataset.py`, `header_model.py`), latih ulang: `python manage.py latih_model_header`.
 Jangan menambah panggilan ke layanan AI eksternal (keputusan 2026-11-20).
 Data latih model: `python manage.py buat_capaian_sintetis` (`training/sintetis.py`) -> `training/artefak/*.csv`.
+Semua langkah data dummy AI sekaligus (data + latih model + periksa fitur): `python manage.py seed_analitik [--reset]`.
 Model training (risiko, anomali, rekomendasi) di `training/ml/`, latih dan evaluasi: `python manage.py train_ai_models [--evaluasi]`.
 OCR opsional `ai_parser/ocr.py` (`requirements-ocr.txt`). Ringkasan insight template di `reports/insights.py`.
 

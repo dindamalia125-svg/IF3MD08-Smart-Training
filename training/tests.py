@@ -5,6 +5,7 @@ from tempfile import TemporaryDirectory
 from unittest import mock
 
 from django.core.management import call_command
+from django.core.management.base import CommandError
 from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
@@ -285,6 +286,53 @@ class DataSintetisTests(TestCase):
         before = (Capaian.objects.count(), Capaian.objects.aggregate(s=Sum("output"))["s"])
         call_command("buat_capaian_sintetis", stdout=StringIO())
         self.assertEqual(before, (Capaian.objects.count(), Capaian.objects.aggregate(s=Sum("output"))["s"]))
+
+
+class SeedAnalitikTests(TestCase):
+    """Perintah seed_analitik: data dummy dan model untuk semua fitur analitik AI dalam satu langkah."""
+
+    @classmethod
+    def setUpClass(cls):
+        # Harus sebelum super(): setUpTestData berjalan di dalamnya dan sudah melatih model.
+        tmp = TemporaryDirectory()  # model hasil latih tidak boleh menimpa ml_models milik developer
+        cls.addClassCleanup(tmp.cleanup)
+        cls.models_dir = Path(tmp.name)
+        override = override_settings(ML_MODELS_DIR=cls.models_dir)
+        override.enable()
+        cls.addClassCleanup(override.disable)
+        super().setUpClass()
+
+    @classmethod
+    def setUpTestData(cls):
+        call_command("seed_demo", stdout=StringIO())
+        cls.output = StringIO()
+        call_command("seed_analitik", stdout=cls.output)
+
+    def test_mengisi_data_dan_melatih_ketiga_model(self):
+        self.assertGreater(Capaian.objects.count(), 10000)
+        self.assertTrue(ProsesTrainee.objects.filter(status="TRAINING").exists())
+        for nama in ("risk_model.joblib", "anomaly_model.joblib", "rekomendasi_model.joblib"):
+            self.assertTrue((self.models_dir / nama).is_file(), nama)
+
+    def test_fitur_ai_bekerja_pada_data_dummy(self):
+        from training.ml import rekomendasi_untuk
+        cap = Capaian.objects.filter(aktif=True).order_by("-tanggal").first()
+        salah_ketik = check_capaian_anomaly(cap.trainee, cap.proses, cap.output * 10, cap.reject)
+        self.assertIsNotNone(salah_ketik)
+        trainee = Trainee.objects.filter(aktif=True).first()
+        self.assertTrue(rekomendasi_untuk(trainee)["items"])
+        self.assertIn("Pemeriksaan fitur AI", self.output.getvalue())
+
+    def test_tidak_menimpa_data_yang_sudah_ada_tanpa_reset(self):
+        jumlah = Capaian.objects.count()
+        with self.assertRaisesMessage(CommandError, "--reset"):
+            call_command("seed_analitik", stdout=StringIO())
+        self.assertEqual(Capaian.objects.count(), jumlah)
+
+    def test_butuh_manpower_data_lebih_dulu(self):
+        Manpower.objects.all().delete()
+        with self.assertRaisesMessage(CommandError, "seed_demo"):
+            call_command("seed_analitik", "--reset", stdout=StringIO())
 
 
 class SimulasiTests(TestCase):
