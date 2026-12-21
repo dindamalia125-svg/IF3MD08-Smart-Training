@@ -4,6 +4,7 @@ from unittest import mock
 from urllib.error import URLError
 
 from django.core.files.uploadedfile import SimpleUploadedFile
+from django.core.management import call_command
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.urls import reverse
 from docx import Document
@@ -14,6 +15,7 @@ from ai_parser.forms import DocumentUploadForm
 from ai_parser.models import Manpower
 from ai_parser.pdf_parser import parse_pdf
 from ai_parser.word_parser import parse_docx, split_department, validate_record
+from master.models import Shift
 from training.factories import make_admin, make_master, make_trainer
 
 HEADERS = ["No.", "Emp. No", "Employee Name", "Gender", "Sect/Dept", "Shift", "Position",
@@ -682,3 +684,32 @@ class NewRecruitmentSubjectTests(SimpleTestCase):
     def test_join_phrase_beats_subject(self):
         buf = self._letter("Subject : New Recruitment on September 01st 2026", "The above staff shall join on September 03rd 2026")
         self.assertEqual(parse_docx(buf, ai_mapper=None)["summary"]["join_date"], "2026-09-03")
+
+
+class SeedManpowerTests(TestCase):
+    """Perintah seed_manpower: data dummy bergaya Excel MP Loading masuk ke tabel Manpower."""
+
+    def seed(self, **kw):
+        call_command("seed_manpower", stdout=io.StringIO(), **kw)
+
+    def test_seeds_only_haemo_2700_with_valid_shifts(self):
+        self.seed(rows=200, seed=1)
+        self.assertGreater(Manpower.objects.count(), 150)
+        self.assertFalse(Manpower.objects.exclude(section_code="2700", section="Haemo").exists())
+        self.assertLessEqual(set(Manpower.objects.values_list("shift", flat=True)), {"Normal", "A", "B", "C"})
+        self.assertEqual(Shift.objects.filter(kode__in=["A", "B", "C"]).count(), 3)  # dropdown shift terisi
+
+    def test_is_idempotent(self):
+        self.seed(rows=200, seed=1)
+        total = Manpower.objects.count()
+        self.seed(rows=200, seed=1)
+        self.assertEqual(Manpower.objects.count(), total)
+
+    def test_rows_show_on_manpower_page(self):
+        make_admin()
+        self.client.login(username="admin", password="admin12345")
+        self.seed(rows=200, seed=1)
+        person = Manpower.objects.exclude(supervisor="").first()
+        r = self.client.get(reverse("ai_parser:manpower_list"))
+        self.assertContains(r, person.employee_number)
+        self.assertEqual(r.context["total"], Manpower.objects.count())

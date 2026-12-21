@@ -8,7 +8,7 @@ Kembali ke [[00 AI Context]].
 
 ## Gambaran umum
 
-Aplikasi Django monolit dengan template server-side. Lima app, satu database SQLite.
+Aplikasi Django monolit dengan template server-side. Lima app, satu database MySQL/MariaDB (`sta_db`, utf8mb4).
 
 ```mermaid
 flowchart LR
