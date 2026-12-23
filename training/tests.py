@@ -337,6 +337,17 @@ class SeedAnalitikTests(TestCase):
         self.assertTrue(sert.nomor.startswith(f"CERT-{sert.tanggal.year}-"))
         self.assertGreater(len(build_certificates_pdf([sert])), 1000)
 
+    def test_dashboard_trainer_punya_contoh_untuk_tiga_peringatan(self):
+        self.assertTrue(self.client.login(username="trainer_dedi", password="trainer12345"))  # dibuat oleh seed_demo
+        ctx = self.client.get(reverse("dashboard:trainer")).context
+        self.assertGreaterEqual(len(ctx["contracts"]), 12)
+        self.assertTrue(all(0 <= c["sisa"] <= 30 for c in ctx["contracts"]))
+        self.assertGreaterEqual(len({c["sisa"] for c in ctx["contracts"]}), 6)  # tersebar, bukan satu tanggal
+        self.assertTrue(any(w["lewat"] for w in ctx["warnings"]))
+        self.assertTrue(any(not w["lewat"] for w in ctx["warnings"]))
+        self.assertTrue(any(r["level"] == "sedang" for r in ctx["ai_risks"]))
+        self.assertTrue(any(r["level"] == "tinggi" for r in ctx["ai_risks"]))
+
     def test_tidak_menimpa_data_yang_sudah_ada_tanpa_reset(self):
         jumlah = Capaian.objects.count()
         with self.assertRaisesMessage(CommandError, "--reset"):

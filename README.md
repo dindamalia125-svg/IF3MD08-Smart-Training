@@ -85,7 +85,8 @@ Bila urutan kolom PDF tidak standar, header dikenali model klasifikasi header ya
 
 ## Data training sintetis
 `python manage.py seed_analitik` menjalankan `buat_capaian_sintetis` lalu `train_ai_models` sekaligus, lalu menerbitkan sertifikat dummy untuk proses yang lulus sejak 3 bulan lalu
-(`--sertifikat-sejak YYYY-MM-DD` mengubah batasnya, `--tanpa-sertifikat` melewatinya), dan menampilkan hasil
+(`--sertifikat-sejak YYYY-MM-DD` mengubah batasnya, `--tanpa-sertifikat` melewatinya), menyebar contoh untuk peringatan masa
+training, early warning risiko, dan finish kontrak (`--tanpa-peringatan` melewatinya), dan menampilkan hasil
 periksa tiap fitur (deteksi dini risiko, anomali input, rekomendasi, insight, sertifikat, notifikasi kontrak). Data trainee/capaian yang sudah ada
 tidak ditimpa kecuali memakai `--reset`.
 
