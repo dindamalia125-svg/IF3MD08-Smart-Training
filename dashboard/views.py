@@ -2,6 +2,7 @@ import calendar
 from datetime import date, timedelta
 
 from django.conf import settings
+from django.core.paginator import Paginator
 from django.db.models import Count, Sum
 from django.shortcuts import render
 from django.utils import timezone
@@ -10,6 +11,8 @@ from accounts.decorators import super_admin_required, trainer_required
 from reports.insights import hitung_insight
 from training.ml import collect_active_risks
 from training.models import Capaian, ProsesTrainee, Sertifikat, Trainee
+
+PER_PAGE = 10  # baris per halaman pada tabel Peringatan Masa Training dan Early Warning Risiko
 
 BULAN = ["Januari", "Februari", "Maret", "April", "Mei", "Juni", "Juli", "Agustus", "September", "Oktober",
          "November", "Desember"]
@@ -92,8 +95,15 @@ def trainer(request):
         contracts.append({"t": t, "lokasi": " · ".join(parts), "sisa": (t.kontrak_berakhir - today).days})
 
     ai_risks = collect_active_risks()
+    # dua tabel berpaginasi di satu halaman: parameter terpisah, dan tautan tiap tabel menjaga halaman tabel lain
+    warnings_page = Paginator(warnings, PER_PAGE).get_page(request.GET.get("page"))
+    risks_page = Paginator(ai_risks, PER_PAGE).get_page(request.GET.get("page_risiko"))
     ctx = {
-        "warnings": warnings, "contracts": contracts, "ai_risks": ai_risks,
+        "warnings": warnings_page.object_list, "page": warnings_page, "total_warnings": len(warnings),
+        "warnings_qs": f"page_risiko={risks_page.number}",
+        "ai_risks": risks_page.object_list, "risks_page": risks_page, "total_risks": len(ai_risks),
+        "risks_qs": f"page={warnings_page.number}",
+        "contracts": contracts,
         "bell": len(warnings) + len(contracts),
         "kpi": {
             "training": Trainee.objects.filter(proses_list__status=ProsesTrainee.Status.TRAINING).distinct().count(),
