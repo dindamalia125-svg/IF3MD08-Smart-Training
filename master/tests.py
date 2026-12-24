@@ -55,3 +55,54 @@ class MasterTests(TestCase):
         self.client.login(username="trainer_dedi", password="trainer12345")
         r = self.client.get(reverse("master:proses_list"))
         self.assertEqual(r.status_code, 302)
+
+
+class CycleTimeTests(TestCase):
+    def setUp(self):
+        make_admin()
+        self.client.login(username="admin", password="admin12345")
+
+    def test_rumus_cycle_time(self):
+        from decimal import Decimal
+
+        from master.models import hitung_cycle_time
+
+        self.assertEqual(hitung_cycle_time(20000), Decimal("1.44"))  # Packing LN 620: 20.000 pcs per 8 jam
+        self.assertEqual(hitung_cycle_time(2500), Decimal("11.52"))
+        self.assertIsNone(hitung_cycle_time(0))
+
+    def test_kosong_dihitung_otomatis_dan_tampil_di_tabel(self):
+        r = self.client.post(reverse("master:proses_add"), {"kode": "P90", "nama": "Packing LN 620",
+                                                            "target_harian": 20000, "durasi_maks_hari": 30}, follow=True)
+        self.assertEqual(str(Proses.objects.get(kode="P90").cycle_time_detik), "1.44")
+        self.assertContains(r, "1,44 detik/unit")
+
+    def test_diisi_manual_disimpan_apa_adanya(self):
+        self.client.post(reverse("master:proses_add"), {"kode": "P91", "nama": "Sealing", "target_harian": 2200,
+                                                        "durasi_maks_hari": 14, "cycle_time_detik": "12.5"})
+        self.assertEqual(str(Proses.objects.get(kode="P91").cycle_time_detik), "12.50")
+
+    def test_nilai_tidak_valid_ditolak(self):
+        r = self.client.post(reverse("master:proses_add"), {"kode": "P92", "nama": "X", "target_harian": 100,
+                                                            "durasi_maks_hari": 7, "cycle_time_detik": "0"})
+        self.assertContains(r, "Cycle time harus lebih dari 0")
+        self.assertFalse(Proses.objects.filter(kode="P92").exists())
+
+    def test_ubah_target_menghitung_ulang_cycle_time_otomatis(self):
+        p = Proses.objects.create(kode="P93", nama="Coiling", target_harian=2000, durasi_maks_hari=14)
+        self.assertEqual(str(p.cycle_time_detik), "14.40")
+        self.client.post(reverse("master:proses_edit", args=[p.pk]),
+                         {"kode": "P93", "nama": "Coiling", "target_harian": 4000, "durasi_maks_hari": 14,
+                          "cycle_time_detik": "14.40"})
+        p.refresh_from_db()
+        self.assertEqual(str(p.cycle_time_detik), "7.20")
+        self.assertTrue(AuditLog.objects.filter(objek="Master proses", keterangan__contains="cycle time 14.40 → 7.20").exists())
+
+    def test_cycle_time_manual_tidak_ditimpa_saat_target_diubah(self):
+        p = Proses.objects.create(kode="P94", nama="Sorting", target_harian=7000, durasi_maks_hari=14,
+                                  cycle_time_detik="5.00")
+        self.client.post(reverse("master:proses_edit", args=[p.pk]),
+                         {"kode": "P94", "nama": "Sorting", "target_harian": 8000, "durasi_maks_hari": 14,
+                          "cycle_time_detik": "5.00"})
+        p.refresh_from_db()
+        self.assertEqual(str(p.cycle_time_detik), "5.00")
