@@ -75,3 +75,34 @@ class TrainerDashboardTests(TestCase):
             self.assertContains(r, "Early Warning Risiko Training (AI)")
             self.assertContains(r, "Operator Berisiko")
             self.assertEqual(r.context["bell"], 0)
+
+    def test_peringatan_masa_training_10_per_halaman(self):
+        today = timezone.localdate()
+        for i in range(12):
+            t = make_trainee(f"TR-W{i:02d}", f"Peringatan {i:02d}", self.shifts["A"])
+            ProsesTrainee.objects.create(trainee=t, proses=self.proses["PRC-001"], mulai=today - timedelta(days=13))
+        r = self.client.get(reverse("dashboard:trainer"))
+        self.assertEqual(len(r.context["warnings"]), 10)
+        self.assertContains(r, "Perhatian: 12 operator")
+        self.assertContains(r, "Menampilkan 1–10 dari 12 peringatan")
+        self.assertContains(r, 'href="?page_risiko=1&page=2#masa-training"')
+        self.assertEqual(r.context["kpi"]["dekat_batas"], 12)
+
+        r2 = self.client.get(reverse("dashboard:trainer"), {"page": 2})
+        self.assertEqual(len(r2.context["warnings"]), 2)
+        self.assertContains(r2, "Menampilkan 11–12 dari 12 peringatan")
+
+    def test_early_warning_risiko_10_per_halaman_terpisah(self):
+        with TemporaryDirectory() as tmp, override_settings(ML_MODELS_DIR=Path(tmp)):
+            for i in range(12):
+                t = make_trainee(f"TR-R{i:02d}", f"Berisiko {i:02d}", self.shifts["A"], self.linis["Line 1"])
+                add_capaian(t, self.proses["PRC-001"], [55, 60, 68, 74], reject=12)
+            r = self.client.get(reverse("dashboard:trainer"))
+            self.assertEqual(len(r.context["ai_risks"]), 10)
+            self.assertContains(r, "Deteksi dini: 12 trainee")
+            self.assertContains(r, "Menampilkan 1–10 dari 12 trainee berisiko")
+            self.assertContains(r, 'href="?page=1&page_risiko=2#risiko-training"')
+
+            r2 = self.client.get(reverse("dashboard:trainer"), {"page_risiko": 2})
+            self.assertEqual(len(r2.context["ai_risks"]), 2)
+            self.assertEqual(r2.context["page"].number, 1)  # tabel peringatan tidak ikut pindah halaman
