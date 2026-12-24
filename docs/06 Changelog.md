@@ -57,3 +57,8 @@
 - Perintah `seed_analitik`: mengisi data dummy untuk semua fitur analitik AI dari Manpower Data (menjalankan `buat_capaian_sintetis` lalu `train_ai_models`) dan menampilkan hasil periksa tiap fitur. Menolak menimpa data yang sudah ada kecuali dengan `--reset`. Tidak ada migrasi baru.
 - `seed_analitik` juga menerbitkan sertifikat dummy untuk proses yang lulus sejak tiga bulan lalu (opsi `--sertifikat-sejak`, `--tanpa-sertifikat`).
 - `seed_analitik` menyebar data contoh untuk peringatan masa training, early warning risiko (tinggi dan perlu pantauan), dan notifikasi finish kontrak (opsi `--tanpa-peringatan`). Hanya trainee aktif dengan proses terkini yang disesuaikan.
+
+## 2026-12-24
+- Master Proses: kolom Cycle Time (detik/unit) di tabel dan form (migrasi `master.0002_proses_cycle_time`). Kosong = dihitung otomatis 8 jam x 3.600 / target harian, mengikuti training log (TARGET TIME/HOUR 8, TARGET OUTPUT). Proses lama terisi otomatis saat `migrate`. Bila target harian diubah, cycle time otomatis ikut dihitung ulang; nilai yang diisi manual tidak ditimpa.
+- `master_proses.csv` mendapat kolom `cycle_time_detik`; `seed_demo --proses` menerima file tanpa kolom ini.
+

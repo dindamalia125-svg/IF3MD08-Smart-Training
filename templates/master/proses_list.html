@@ -6,15 +6,15 @@
 <div class="row">
   <div class="col" style="flex:2 1 520px">
     <table class="t">
-      <thead><tr><th>Kode Proses</th><th>Nama Proses</th><th>Target Harian</th><th>Durasi Maks. Training</th><th>Aksi</th></tr></thead>
+      <thead><tr><th>Kode Proses</th><th>Nama Proses</th><th>Target Harian</th><th>Durasi Maks. Training</th><th>Cycle Time</th><th>Aksi</th></tr></thead>
       <tbody>{% for p in page %}
-        <tr><td>{{ p.kode }}</td><td>{{ p.nama }}</td><td>{{ p.target_harian }} pcs</td><td>{{ p.durasi_maks_hari }} hari</td>
+        <tr><td>{{ p.kode }}</td><td>{{ p.nama }}</td><td>{{ p.target_harian }} pcs</td><td>{{ p.durasi_maks_hari }} hari</td><td>{% if p.cycle_time_detik %}{{ p.cycle_time_detik }} detik/unit{% else %}-{% endif %}</td>
           <td><a href="{% url 'master:proses_edit' p.pk %}">Ubah</a> ·
             <form class="inline" method="post" action="{% url 'master:proses_delete' p.pk %}" data-confirm="Hapus proses {{ p.kode }}?" data-confirm-text="Data proses ini akan dihapus." data-confirm-ok="Hapus" data-confirm-tone="danger">{% csrf_token %}<button class="btn link" type="submit">Hapus</button></form></td></tr>
-      {% empty %}<tr><td colspan="5" class="muted">Belum ada proses.</td></tr>{% endfor %}</tbody>
+      {% empty %}<tr><td colspan="6" class="muted">Belum ada proses.</td></tr>{% endfor %}</tbody>
     </table>
     {% include "partials/pagination.html" with unit="proses" %}
-    <div class="alert info" style="margin-top:16px">Acuan standar ini dipakai pada Input Capaian Harian (target harian) dan peringatan masa training (durasi maksimal). Perubahan dicatat di audit log.</div>
+    <div class="alert info" style="margin-top:16px">Acuan standar ini dipakai pada Input Capaian Harian (target harian) dan peringatan masa training (durasi maksimal). Cycle time = 8 jam × 3.600 detik ÷ target harian, kecuali diisi sendiri. Perubahan dicatat di audit log.</div>
   </div>
   {% if form %}
   <div class="col card" style="flex:1 1 360px">
@@ -30,6 +30,9 @@
       </div>
       {% for e in form.target_harian.errors %}<div class="field-error">{% include "partials/icon.html" with name="triangle-alert" %} {{ e }}</div>{% endfor %}
       {% for e in form.durasi_maks_hari.errors %}<div class="field-error">{% include "partials/icon.html" with name="triangle-alert" %} {{ e }}</div>{% endfor %}
+      <label for="{{ form.cycle_time_detik.id_for_label }}">Cycle Time (detik/unit)</label>{{ form.cycle_time_detik }}
+      <div class="muted">Kosongkan agar dihitung otomatis dari target harian (8 jam kerja).</div>
+      {% for e in form.cycle_time_detik.errors %}<div class="field-error">{% include "partials/icon.html" with name="triangle-alert" %} {{ e }}</div>{% endfor %}
       <div class="actions"><a class="btn" href="{% url 'master:proses_list' %}">Batal</a><button class="btn primary" type="submit">Simpan</button></div>
     </form>
   </div>

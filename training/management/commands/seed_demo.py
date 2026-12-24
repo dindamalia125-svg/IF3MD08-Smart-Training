@@ -2,6 +2,7 @@ import csv
 import re
 from collections import Counter
 from datetime import date, datetime
+from decimal import Decimal
 from pathlib import Path
 
 from django.core.management.base import BaseCommand, CommandError
@@ -10,7 +11,7 @@ from django.db import transaction
 from accounts.models import User
 from ai_parser.loading_parser import baca_loading, simpan_loading
 from ai_parser.models import Manpower, Penempatan
-from master.models import Lini, Proses, Shift
+from master.models import Lini, Proses, Shift, hitung_cycle_time
 from training.models import Capaian, ProsesTrainee, RiwayatShift, Sertifikat, Trainee
 
 SEED_DIR = Path(__file__).resolve().parents[2] / "seed_data"
@@ -133,9 +134,12 @@ class Command(BaseCommand):
         with open(path, newline="", encoding="utf-8-sig") as f:
             rows = list(csv.DictReader(f))
         for r in rows:
+            target = int(r["target_output_per_hari"])
+            ct = (r.get("cycle_time_detik") or "").strip()  # kolom opsional; kosong = dihitung dari target dan jam kerja
             Proses.objects.update_or_create(kode=r["kode_proses"].strip().upper(), defaults={
-                "nama": r["nama_proses"].strip(), "target_harian": int(r["target_output_per_hari"]),
-                "durasi_maks_hari": int(r["durasi_maks_hari"])})
+                "nama": r["nama_proses"].strip(), "target_harian": target,
+                "durasi_maks_hari": int(r["durasi_maks_hari"]),
+                "cycle_time_detik": Decimal(ct) if ct else hitung_cycle_time(target, int(r.get("jam_kerja_per_hari") or 8))})
         return len(rows)
 
     def seed_shift_lini(self, kode_dipakai):

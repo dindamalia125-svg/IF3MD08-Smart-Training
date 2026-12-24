@@ -15,7 +15,7 @@ def _diff(instance_before, form, labels):
     """Ringkas perubahan field, contoh: 'target harian 180 → 200'."""
     parts = []
     for field, label in labels.items():
-        old, new = instance_before.get(field), form.cleaned_data.get(field)
+        old, new = instance_before.get(field), getattr(form.instance, field)  # nilai yang benar-benar tersimpan
         if old != new:
             parts.append(f"{label} {old} → {new}")
     return ", ".join(parts)
@@ -28,7 +28,7 @@ def proses_list(request, pk=None):
     show_form = show_form = pk is not None or request.resolver_match.url_name == "proses_add" or request.method == "POST"
     form = None
     if request.method == "POST":
-        before = {f: getattr(instance, f) for f in ("nama", "target_harian", "durasi_maks_hari")} if instance else {}
+        before = {f: getattr(instance, f) for f in ("nama", "target_harian", "durasi_maks_hari", "cycle_time_detik")} if instance else {}
         form = ProsesForm(request.POST, instance=instance)
         if form.is_valid():
             creating = instance is None
@@ -37,7 +37,8 @@ def proses_list(request, pk=None):
                 log(request.user, "Tambah data", "Master proses", f"{obj.kode} {obj.nama} ditambahkan")
             else:
                 detail = _diff(before, form, {"nama": "nama", "target_harian": "target harian",
-                                              "durasi_maks_hari": "durasi maks."})
+                                              "durasi_maks_hari": "durasi maks.",
+                                              "cycle_time_detik": "cycle time"})
                 log(request.user, "Ubah data", "Master proses", f"{obj.kode} {detail or 'diperbarui'}")
             messages.success(request, "Data proses berhasil disimpan")
             return redirect("master:proses_list")

@@ -35,4 +35,4 @@
 - [ ] Anomali tipe tukar digit (mis. 120 -> 102) belum terdeteksi; perlu fitur tambahan
 - [ ] OCR kadang menggabungkan kata; baris seperti ini masuk perlu review di preview
 - [ ] Cabang `main` masih memuat `header_ai.py` (Claude API) dan README terhapus; tentukan strategi merge
-
+- [ ] Training log Packing LN 620 memakai CODE PROCESS 33 (20.000 pcs/8 jam, cycle time 1,44 detik), sedangkan P33 di `master_proses.csv` berisi Assembly Needle (dummy); konfirmasi skema kode proses
