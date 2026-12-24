@@ -6,25 +6,25 @@
     "dev_reject_log",
     "sama_kemarin"
   ],
-  "jumlah_baris": 21849,
-  "jumlah_train": 16364,
-  "jumlah_test": 5485,
-  "anomali_test": 45,
+  "jumlah_baris": 21619,
+  "jumlah_train": 15953,
+  "jumlah_test": 5666,
+  "anomali_test": 39,
   "jenis_test": {
-    "tukar_digit": 13,
-    "hilang_digit": 9,
-    "kali_10": 14,
-    "salin_kemarin": 9
+    "salin_kemarin": 10,
+    "tukar_digit": 10,
+    "hilang_digit": 13,
+    "kali_10": 6
   },
   "metode": [
     {
       "nama": "Aturan 150% target",
-      "tp": 14,
+      "tp": 6,
       "fp": 0,
-      "fn": 31,
+      "fn": 33,
       "precision": 1.0,
-      "recall": 0.311,
-      "f1": 0.475,
+      "recall": 0.154,
+      "f1": 0.267,
       "deteksi_per_jenis": {
         "kali_10": 1.0,
         "tukar_digit": 0.0,
@@ -34,57 +34,57 @@
     },
     {
       "nama": "Aturan histori (tanpa model)",
-      "tp": 30,
-      "fp": 246,
-      "fn": 15,
-      "precision": 0.109,
-      "recall": 0.667,
-      "f1": 0.187,
+      "tp": 28,
+      "fp": 220,
+      "fn": 11,
+      "precision": 0.113,
+      "recall": 0.718,
+      "f1": 0.195,
       "deteksi_per_jenis": {
         "kali_10": 1.0,
         "tukar_digit": 0.0,
-        "hilang_digit": 0.778,
+        "hilang_digit": 0.923,
         "salin_kemarin": 1.0
       }
     },
     {
       "nama": "IsolationForest saja",
       "tp": 17,
-      "fp": 18,
-      "fn": 28,
-      "precision": 0.486,
-      "recall": 0.378,
-      "f1": 0.425,
+      "fp": 13,
+      "fn": 22,
+      "precision": 0.567,
+      "recall": 0.436,
+      "f1": 0.493,
       "deteksi_per_jenis": {
-        "kali_10": 0.643,
+        "kali_10": 0.833,
         "tukar_digit": 0.0,
-        "hilang_digit": 0.889,
-        "salin_kemarin": 0.0
+        "hilang_digit": 0.846,
+        "salin_kemarin": 0.1
       }
     },
     {
       "nama": "Hybrid (dipakai sistem)",
-      "tp": 30,
-      "fp": 14,
-      "fn": 15,
-      "precision": 0.682,
+      "tp": 26,
+      "fp": 7,
+      "fn": 13,
+      "precision": 0.788,
       "recall": 0.667,
-      "f1": 0.674,
+      "f1": 0.722,
       "deteksi_per_jenis": {
         "kali_10": 1.0,
         "tukar_digit": 0.0,
-        "hilang_digit": 0.778,
+        "hilang_digit": 0.769,
         "salin_kemarin": 1.0
       }
     },
     {
       "nama": "Random Forest (berlabel, pembanding)",
-      "tp": 32,
-      "fp": 0,
-      "fn": 13,
-      "precision": 1.0,
-      "recall": 0.711,
-      "f1": 0.831,
+      "tp": 29,
+      "fp": 1,
+      "fn": 10,
+      "precision": 0.967,
+      "recall": 0.744,
+      "f1": 0.841,
       "deteksi_per_jenis": {
         "kali_10": 1.0,
         "tukar_digit": 0.0,

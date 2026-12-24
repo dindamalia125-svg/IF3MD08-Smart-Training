@@ -585,6 +585,29 @@ class MLRekomendasiTests(Base):
         self.assertAlmostEqual(art["kombinasi"]["PRC-001|1|1"]["pct"], (0.5 + 10 * rata_proses) / 11)
         self.assertGreater(art["kombinasi"]["PRC-001|2|1"]["pct"], art["kombinasi"]["PRC-001|1|1"]["pct"])
 
+    def test_proses_dengan_sedikit_data_tidak_otomatis_teratas(self):
+        from training.ml.recommender import fit_rekomendasi
+
+        sampel = [{"trainee_id": 1, "kode": "JARANG", "lini_id": 1, "shift_id": 1, "pct": 0.95, "rr": 0.0}
+                  for _ in range(5)]
+        sampel += [{"trainee_id": 2, "kode": "UMUM", "lini_id": 1, "shift_id": 1, "pct": 0.80, "rr": 0.0}
+                   for _ in range(2000)]
+        sampel += [{"trainee_id": 3, "kode": "BAGUS", "lini_id": 1, "shift_id": 1, "pct": 0.86, "rr": 0.0}
+                   for _ in range(2000)]
+        art = fit_rekomendasi(sampel)
+        # 5 baris bernilai 95% tidak mengalahkan proses dengan 2.000 baris bernilai 86%
+        self.assertLess(art["proses"]["JARANG"][0], art["proses"]["BAGUS"][0])
+
+    def test_top3_berisi_proses_berbeda(self):
+        from training.ml import rekomendasi_untuk
+
+        t = make_trainee("TR-511", "Peserta Beda", self.shift_a, self.line1)
+        add_capaian(t, self.p1, [118, 120, 119, 121], self.trainer)
+        hasil = rekomendasi_untuk(make_trainee("TR-512", "Baru"))
+        kode = [i["kode"] for i in hasil["items"]]
+        self.assertEqual(len(kode), 3)
+        self.assertEqual(len(set(kode)), 3)
+
     def test_proses_yang_sudah_qualified_tidak_direkomendasikan(self):
         from training.ml import rekomendasi_untuk
 

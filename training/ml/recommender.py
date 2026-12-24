@@ -3,6 +3,8 @@
 Capaian rata-rata tiap kombinasi (proses, lini, shift) ditarik ke rata-rata proses dengan bobot K pengamatan:
     estimasi = (n x rata-rata kombinasi + K x rata-rata proses) / (n + K)
 Kombinasi yang datanya sedikit dekat dengan rata-rata proses; kombinasi yang datanya banyak mengikuti data.
+Rata-rata proses sendiri juga ditarik ke rata-rata global dengan bobot K_PROSES, agar proses yang jarang dilatih
+tidak otomatis menempati peringkat atas.
 
 Nilai K dipilih dari korelasi Spearman pada data validasi (lihat docs/evaluasi/evaluasi_rekomendasi.md).
 Ridge regression juga diuji dan tidak dipakai karena hasil validasinya lebih rendah.
@@ -26,6 +28,7 @@ from .features import load_artifact, save_artifact
 REKOMENDASI_FILENAME = "rekomendasi_model.joblib"
 MIN_BARIS_MODEL = 200  # baris capaian minimal sebelum artefak dilatih
 K_BAYES = 200  # dipilih dari validasi (Spearman tertinggi)
+K_PROSES = 200  # rata-rata proses dengan sedikit data ditarik ke rata-rata global (mis. proses yang jarang dilatih)
 K_KANDIDAT = (5, 20, 50, 200)
 K_PROSES_SAJA = 1e12  # K sangat besar berarti hanya rata-rata proses (baseline)
 PCT_CAP = 2.0  # capaian dipotong di 200% agar satu salah input tidak mendominasi
@@ -90,8 +93,12 @@ def fit_rekomendasi(sampel: list[dict], k: float = K_BAYES) -> dict:
         per_proses[s["kode"]].append(nilai)
         per_kombinasi[_kunci(s["kode"], s["lini_id"], s["shift_id"])].append(nilai)
 
-    proses = {kode: _rata(vals) for kode, vals in per_proses.items()}
     global_ = _rata([(s["pct"], s["rr"]) for s in sampel]) if sampel else (0.0, 0.0)
+    proses = {}
+    for kode, vals in per_proses.items():
+        n, (mp, mr) = len(vals), _rata(vals)
+        proses[kode] = ((n * mp + K_PROSES * global_[0]) / (n + K_PROSES),
+                        (n * mr + K_PROSES * global_[1]) / (n + K_PROSES))
     kombinasi = {}
     for key, vals in per_kombinasi.items():
         pm, pr = proses[_pecah(key)[0]]
@@ -146,7 +153,7 @@ def _beban_per_lini_shift() -> dict[tuple[int, int], int]:
 
 
 def rekomendasi_untuk(trainee, top_n: int = 3) -> dict:
-    """Top-N kombinasi proses-lini-shift untuk satu trainee, dengan alasan singkat."""
+    """Top-N proses berbeda untuk satu trainee, masing-masing dengan lini dan shift terbaiknya, beserta alasan."""
     dikuasai = set(
         ProsesTrainee.objects.filter(trainee=trainee, status=ProsesTrainee.Status.QUALIFIED)
         .values_list("proses_id", flat=True)
@@ -182,8 +189,16 @@ def rekomendasi_untuk(trainee, top_n: int = 3) -> dict:
                 hasil.append((skor, p, l, s, pct, rr, n, b))
 
     hasil.sort(key=lambda h: h[0], reverse=True)
+    # satu kombinasi terbaik per proses, agar Top-N berisi proses yang berbeda
+    terpilih, sudah = [], set()
+    for h in hasil:
+        if h[1].pk not in sudah:
+            terpilih.append(h)
+            sudah.add(h[1].pk)
+        if len(terpilih) == top_n:
+            break
     items = []
-    for skor, p, l, s, pct, rr, n, b in hasil[:top_n]:
+    for skor, p, l, s, pct, rr, n, b in terpilih:
         alasan = [f"Capaian diperkirakan {pct * 100:.0f}% dari target", f"Reject diperkirakan {rr * 100:.1f}%"]
         if n:
             alasan.append(f"Berdasarkan {n} baris capaian pada kombinasi ini")
@@ -318,6 +333,10 @@ def render_rekomendasi_markdown(hasil: dict) -> str:
         "- Data sintetis tidak memuat efek lini atau shift. Karena itu hasil ini menunjukkan bahwa rekomendasi "
         "mengikuti perbedaan antar proses, dan belum membuktikan keunggulan lini atau shift. Pengujian itu membutuhkan "
         "data capaian asli.",
+        "- Rata-rata proses ditarik ke rata-rata global (K_PROSES = 200), dan Top 3 di profil berisi tiga proses "
+        "berbeda. Sebelumnya proses dengan sedikit data (Packing Boy, 23 baris) memenuhi ketiga posisi teratas.",
+        "- Rekomendasi belum memakai riwayat pribadi trainee, sehingga trainee dengan proses qualified yang sama "
+        "mendapat urutan yang sama.",
         "- Penalti beban kapasitas tidak diuji, karena histori beban tidak tersimpan.",
         "",
     ]
