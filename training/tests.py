@@ -343,10 +343,13 @@ class SeedAnalitikTests(TestCase):
         self.assertGreaterEqual(len(ctx["contracts"]), 12)
         self.assertTrue(all(0 <= c["sisa"] <= 30 for c in ctx["contracts"]))
         self.assertGreaterEqual(len({c["sisa"] for c in ctx["contracts"]}), 6)  # tersebar, bukan satu tanggal
-        self.assertTrue(any(w["lewat"] for w in ctx["warnings"]))
-        self.assertTrue(any(not w["lewat"] for w in ctx["warnings"]))
-        self.assertTrue(any(r["level"] == "sedang" for r in ctx["ai_risks"]))
-        self.assertTrue(any(r["level"] == "tinggi" for r in ctx["ai_risks"]))
+        # tabel dashboard berpaginasi 10 baris; periksa semua halaman, bukan hanya halaman pertama
+        warnings = ctx["page"].paginator.object_list
+        risks = ctx["risks_page"].paginator.object_list
+        self.assertTrue(any(w["lewat"] for w in warnings))
+        self.assertTrue(any(not w["lewat"] for w in warnings))
+        self.assertTrue(any(r["level"] == "sedang" for r in risks))
+        self.assertTrue(any(r["level"] == "tinggi" for r in risks))
 
     def test_tidak_menimpa_data_yang_sudah_ada_tanpa_reset(self):
         jumlah = Capaian.objects.count()
