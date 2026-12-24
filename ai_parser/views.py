@@ -6,9 +6,10 @@ from zipfile import BadZipFile
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db import IntegrityError, transaction
-from django.db.models import Q
+from django.db.models import Count, Q
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
 from docx.opc.exceptions import PackageNotFoundError
@@ -19,7 +20,7 @@ from master.models import Shift
 from training.models import RiwayatShift, Trainee
 
 from .forms import DocumentUploadForm
-from .models import Manpower
+from .models import Manpower, Penempatan
 from .pdf_parser import parse_pdf
 from .word_parser import TARGET_DEPT_CODE, split_department, parse_docx, validate_record
 
@@ -244,3 +245,116 @@ def update_assignment(request, pk):
 def manpower_profile(request, pk):
     manpower = get_object_or_404(Manpower, pk=pk, section_code=TARGET_DEPT_CODE)
     return render(request, "ai_parser/profile.html", {"person": manpower})
+
+
+# ---------------------------------------------------------------- Manpower Loading
+POSISI_URUT = {"": 0, "Line A": 1, "Line B": 2}
+
+
+def _flags(slot, shift_kode, duplikat):
+    """Penanda yang perlu dicek Trainer pada satu slot: (kelas badge, teks)."""
+    if slot.emp_no_tercatat:
+        return [("bad", "Tidak ada di Manpower Data")]
+    mp = slot.manpower
+    if not mp:
+        return []
+    flags = []
+    if mp.pk in duplikat:
+        flags.append(("bad", "Ada di lebih dari satu slot"))
+    if mp.remarks:
+        flags.append(("bad", mp.remarks))
+    if mp.shift and mp.shift != shift_kode:
+        flags.append(("warn", f"Shift di data: {mp.shift}"))
+    return flags
+
+
+def _loading_url(lini_id, shift_id, **extra):
+    query = f"?lini={lini_id}&shift={shift_id}"
+    return reverse("ai_parser:loading") + query + "".join(f"&{k}={v}" for k, v in extra.items())
+
+
+@staff_required
+def loading(request):
+    bloks = list(Penempatan.objects.values("lini_id", "lini__nama", "shift_id", "shift__kode")
+                 .distinct().order_by("lini__nama", "shift__kode"))
+    if not bloks:
+        return render(request, "ai_parser/loading.html", {"kosong": True})
+    sel = next((b for b in bloks if str(b["lini_id"]) == request.GET.get("lini")
+                and str(b["shift_id"]) == request.GET.get("shift")), None)
+    if sel is None:  # lini dipilih tanpa shift -> shift pertama di lini itu
+        sel = next((b for b in bloks if str(b["lini_id"]) == request.GET.get("lini")), bloks[0])
+    duplikat = set(Penempatan.objects.filter(manpower__isnull=False).values("manpower")
+                   .annotate(n=Count("id")).filter(n__gt=1).values_list("manpower", flat=True))
+    slots = list(Penempatan.objects.filter(lini_id=sel["lini_id"], shift_id=sel["shift_id"])
+                 .select_related("manpower", "proses"))
+    posisi = sorted({s.posisi for s in slots}, key=lambda p: POSISI_URUT.get(p, 9))
+    edit_pk = request.GET.get("ubah", "")
+
+    rows, by_urutan = [], {}
+    for s in sorted(slots, key=lambda s: (s.urutan, POSISI_URUT.get(s.posisi, 9))):
+        if s.urutan not in by_urutan:
+            by_urutan[s.urutan] = {"urutan": s.urutan, "label": s.label, "jabatan": s.proses_id is None,
+                                   "cells": {}, "rowspan": 1, "tampil_label": True}
+            rows.append(by_urutan[s.urutan])
+        by_urutan[s.urutan]["cells"][s.posisi] = {"slot": s, "flags": _flags(s, sel["shift__kode"], duplikat),
+                                                  "edit": str(s.pk) == edit_pk}
+    for i, row in enumerate(rows):  # gabungkan sel label untuk slot proses yang sama (seperti sel merge di Excel)
+        if i and row["label"] == rows[i - 1]["label"]:
+            row["tampil_label"] = False
+            head = next(r for r in reversed(rows[:i]) if r["tampil_label"])
+            head["rowspan"] += 1
+        row["list_cells"] = [row["cells"].get(p) for p in posisi]
+
+    proses_slots = [s for s in slots if s.proses_id]
+    ringkas = {
+        "slot": len(proses_slots),
+        "terisi": sum(1 for s in proses_slots if not s.kosong),
+        "kosong": sum(1 for s in proses_slots if s.kosong),
+        "dicek": sum(1 for r in rows for c in r["list_cells"] if c and c["flags"]),
+    }
+    lini_tabs, seen = [], set()
+    for b in bloks:
+        if b["lini_id"] not in seen:
+            seen.add(b["lini_id"])
+            lini_tabs.append({"nama": b["lini__nama"], "url": _loading_url(b["lini_id"], b["shift_id"]),
+                              "aktif": b["lini_id"] == sel["lini_id"]})
+    shift_tabs = [{"kode": b["shift__kode"], "url": _loading_url(b["lini_id"], b["shift_id"]),
+                   "aktif": b["shift_id"] == sel["shift_id"]} for b in bloks if b["lini_id"] == sel["lini_id"]]
+    return render(request, "ai_parser/loading.html", {
+        "sel": sel, "rows": rows, "posisi": posisi, "ringkas": ringkas, "lini_tabs": lini_tabs,
+        "shift_tabs": shift_tabs, "kembali": _loading_url(sel["lini_id"], sel["shift_id"]),
+        "total_slot": Penempatan.objects.exclude(proses=None).count(),
+        "total_kosong": Penempatan.objects.exclude(proses=None).filter(manpower=None, emp_no_tercatat="").count(),
+    })
+
+
+@staff_required
+@require_POST
+def loading_slot_update(request, pk):
+    slot = get_object_or_404(Penempatan.objects.select_related("lini", "shift", "manpower"), pk=pk)
+    kembali = _loading_url(slot.lini_id, slot.shift_id)
+    lama = slot.manpower.employee_number if slot.manpower else (slot.emp_no_tercatat or "kosong")
+    if request.POST.get("aksi") == "kosongkan":
+        slot.manpower, slot.emp_no_tercatat = None, ""
+        baru = "kosong"
+    else:
+        emp_no = request.POST.get("emp_no", "").strip().upper()
+        if not emp_no:
+            messages.error(request, "Isi Emp No atau pilih Kosongkan.")
+            return redirect(_loading_url(slot.lini_id, slot.shift_id, ubah=slot.pk))
+        mp = Manpower.objects.filter(employee_number__iexact=emp_no, section_code=TARGET_DEPT_CODE).first()
+        if not mp:
+            messages.error(request, f"Emp No {emp_no} tidak ditemukan di Manpower Data.")
+            return redirect(_loading_url(slot.lini_id, slot.shift_id, ubah=slot.pk))
+        lain = Penempatan.objects.filter(manpower=mp).exclude(pk=slot.pk).select_related("lini", "shift").first()
+        if lain:
+            messages.warning(request, f"{mp.employee_number} juga ditempatkan di {lain.lini} {lain.shift} "
+                                      f"({lain.label} {lain.posisi}). Periksa penempatan ganda.")
+        slot.manpower, slot.emp_no_tercatat = mp, ""
+        baru = mp.employee_number
+    if baru != lama:
+        slot.save()
+        log(request.user, "Ubah data", "Manpower Loading",
+            f"{slot.lini} {slot.shift} S/N {slot.urutan} {slot.posisi} {slot.label}: {lama} -> {baru}".replace("  ", " "))
+        messages.success(request, "Penempatan berhasil diperbarui")
+    return redirect(kembali)

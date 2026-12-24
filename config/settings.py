@@ -78,11 +78,7 @@ STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# Modul AI untuk parsing manpower (UC-07). Bila kunci kosong, dipakai parser berbasis aturan (fallback).
-ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
-ANTHROPIC_MODEL = os.environ.get("ANTHROPIC_MODEL", "claude-sonnet-5-5")
-
-# Logging: pesan parser (parsing, panggilan AI, import) tampil di konsol dan disimpan di logs/sta.log.
+# Logging: pesan parser (parsing, model ML header, import) tampil di konsol dan disimpan di logs/sta.log.
 LOG_DIR = BASE_DIR / "logs"
 LOG_DIR.mkdir(exist_ok=True)
 LOGGING = {

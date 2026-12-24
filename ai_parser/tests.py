@@ -1,17 +1,18 @@
 import io
 import json
+import unittest
 from unittest import mock
-from urllib.error import URLError
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import SimpleTestCase, TestCase, override_settings
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 from docx import Document
 
 from accounts.models import AuditLog
-from ai_parser import header_ai
+from ai_parser.ml import header_model
 from ai_parser.forms import DocumentUploadForm
 from ai_parser.models import Manpower
+from ai_parser.ocr import ocr_tersedia
 from ai_parser.pdf_parser import parse_pdf
 from ai_parser.word_parser import parse_docx, split_department, validate_record
 from training.factories import make_admin, make_master, make_trainer
@@ -194,17 +195,97 @@ class ParsePdfTests(SimpleTestCase):
         self.assertEqual(pick(pdf["accepted"])[0][:2], ("98420", "Alya Dzihni"))
         self.assertEqual(pick(pdf["accepted"]), pick(word["accepted"]))
 
-    def test_scanned_pdf_without_text_gives_clear_error(self):
-        with self.assertRaisesMessage(ValueError, "hasil scan"):
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=False)
+    def test_scanned_pdf_without_ocr_gives_clear_error(self, _tersedia):
+        with self.assertRaisesMessage(ValueError, "requirements-ocr.txt"):
             parse_pdf(make_pdf([]))
 
     def test_pdf_without_employee_rows(self):
+        teks = ["Surat biasa tanpa tabel karyawan. Lampiran daftar karyawan baru terlampir pada dokumen terpisah.",
+                "Demikian surat ini kami sampaikan untuk diproses sebagaimana mestinya."]
         with self.assertRaisesMessage(ValueError, "Baris karyawan tidak ditemukan"):
-            parse_pdf(make_pdf(["Surat biasa tanpa tabel karyawan"]))
+            parse_pdf(make_pdf(teks))
 
     def test_corrupt_pdf(self):
         with self.assertRaisesMessage(ValueError, "rusak"):
             parse_pdf(io.BytesIO(b"%PDF-1.4 ini bukan pdf yang benar"))
+
+
+OCR_TEXT = ("1 98420 Alya Dzihni Female 2700 / Haemo Normal Operator Contract\n"
+            "2 98421 Andini Female 2700 / Haemo Normal Operator Contract")
+
+
+def _box(x0, y0, x1, y1):
+    return [[x0, y0], [x1, y0], [x1, y1], [x0, y1]]
+
+
+class OcrPdfTests(SimpleTestCase):
+    @mock.patch("ai_parser.pdf_parser.ocr_pdf", return_value=(OCR_TEXT, {"halaman": 1}))
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=True)
+    def test_scan_is_read_with_ocr_and_flagged_for_review(self, _tersedia, _ocr):
+        r = parse_pdf(make_pdf([]))
+        self.assertEqual([x["employee_number"] for x in r["accepted"]], ["98420", "98421"])
+        self.assertTrue(any("OCR" in w for w in r["warnings"]))
+
+    @mock.patch("ai_parser.pdf_parser.ocr_pdf", return_value=("", {"halaman": 1}))
+    @mock.patch("ai_parser.pdf_parser.ocr_tersedia", return_value=True)
+    def test_ocr_without_text_gives_error(self, _tersedia, _ocr):
+        with self.assertRaisesMessage(ValueError, "OCR tidak menemukan teks"):
+            parse_pdf(make_pdf([]))
+
+    def test_ocr_lines_keep_column_gaps(self):
+        from ai_parser.ocr import baris_dari_kotak
+
+        hasil = [
+            [_box(10, 10, 60, 30), "98420", 0.9],
+            [_box(80, 12, 200, 32), "Alya Dzihni", 0.9],
+            [_box(500, 11, 560, 31), "Haemo", 0.9],
+            [_box(10, 60, 60, 80), "98421", 0.9],
+            [_box(80, 61, 150, 81), "Andini", 0.9],
+        ]
+        self.assertEqual(baris_dari_kotak(hasil), ["98420 Alya Dzihni  Haemo", "98421 Andini"])
+
+    @unittest.skipUnless(ocr_tersedia(), "dependensi OCR (requirements-ocr.txt) belum terpasang")
+    def test_real_ocr_reads_rendered_scan(self):
+        from PIL import Image, ImageDraw, ImageFont
+
+        from ai_parser.ocr import ocr_pdf
+
+        img = Image.new("RGB", (2480, 3508), "white")
+        draw = ImageDraw.Draw(img)
+        font = ImageFont.load_default(size=44)
+        isi = [["98420", "Alya Dzihni", "2700 / Haemo", "Operator"],
+               ["98421", "Andini", "2700 / Haemo", "Operator"],
+               ["41411", "Budi Santoso", "1340 / Tech4", "Engineer"]]
+        for baris, row in enumerate(isi):
+            for kolom, teks in zip([80, 300, 900, 1700], row):
+                draw.text((kolom, 200 + baris * 120), teks, fill="black", font=font)
+        buf = io.BytesIO()
+        img.save(buf, "PDF", resolution=300.0)
+        teks, info = ocr_pdf(buf.getvalue())
+        self.assertEqual(info["halaman"], 1)
+        for emp in ("98420", "98421", "41411"):
+            self.assertIn(emp, teks)
+
+
+class PdfColumnFallbackTests(SimpleTestCase):
+    def test_optional_number_column_is_accepted(self):
+        r = parse_pdf(make_pdf(["98420 Alya Dzihni Female 2700 / Haemo Normal Operator Contract",
+                                "98421 Andini Female 2700 / Haemo Normal Operator Contract"]))
+        self.assertEqual([x["source_row"] for x in r["accepted"]], [1, 2])
+
+    def test_ml_header_mapping_reads_reordered_columns(self):
+        lines = [
+            "Nama Karyawan      Emp No      Sect/Dept       Shift      Posisi      Status",
+            "Rizky Insani       20366       1340 / Tech4    Normal     Engineer    Contract",
+            "Alya Dzihni        98420       2700 / Haemo    Normal     Operator    Contract",
+            "Andini             98421       2700 / Haemo    Normal     Operator    Contract",
+        ]
+        r = parse_pdf(make_pdf(lines))
+        self.assertEqual(r["summary"]["header_source"], "AI")
+        self.assertEqual([x["employee_number"] for x in r["accepted"]], ["98420", "98421"])
+        self.assertEqual([x["employee_number"] for x in r["rejected"]], ["20366"])
+        self.assertTrue(any("model ML" in w for w in r["warnings"]))
 
 
 class SplitDepartmentTests(SimpleTestCase):
@@ -253,28 +334,34 @@ class ValidateRecordTests(SimpleTestCase):
             self.assertTrue(any(text in x for x in reasons), (change, reasons))
 
 
-class HeaderAiTests(SimpleTestCase):
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_no_key_returns_empty(self):
-        with mock.patch.object(header_ai, "_call_claude") as call:
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-            call.assert_not_called()
+class HeaderModelTests(SimpleTestCase):
+    """Model ML klasifikasi header (scikit-learn), tanpa panggilan ke layanan AI mana pun."""
 
-    @override_settings(ANTHROPIC_API_KEY="test-key")
-    def test_valid_response_filtered(self):
-        raw = '```json\n{"1": "employee_number", "2": "bukan_field", "9": "employee_name", "x": "shift"}\n```'
-        with mock.patch.object(header_ai, "_call_claude", return_value=header_ai.re.sub(r"^```(?:json)?|```$", "", raw, flags=header_ai.re.M).strip()):
-            self.assertEqual(header_ai.map_headers_with_ai(["No", "Nomor", "Nama"]), {1: "employee_number"})
+    def test_maps_unseen_header_variants(self):
+        labels = ["S/N", "Badge No.", "Employe Nmae", "Dept/Sect", "Shift", "Designation", "Emp Status",
+                  "Replacement", "Join Dt"]
+        self.assertEqual(header_model.map_headers(labels), {
+            1: "employee_number", 2: "employee_name", 3: "department", 4: "shift", 5: "position",
+            6: "status", 7: "remarks", 8: "doc"})
 
-    @override_settings(ANTHROPIC_API_KEY="test-key")
-    def test_failures_return_empty(self):
-        for exc in (URLError("offline"), TimeoutError(), ValueError("x")):
-            with mock.patch.object(header_ai, "_call_claude", side_effect=exc):
-                self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-        with mock.patch.object(header_ai, "_call_claude", return_value="[1,2]"):
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
-        with mock.patch.object(header_ai, "_call_claude", return_value="bukan json"):
-            self.assertEqual(header_ai.map_headers_with_ai(["a"]), {})
+    def test_irrelevant_headers_ignored(self):
+        self.assertEqual(header_model.map_headers(["No", "Kolom A", "Kolom B", "Kolom C"]), {})
+        self.assertEqual(header_model.map_headers(["", "   "]), {})
+
+    def test_each_field_used_once(self):
+        result = header_model.map_headers(["Employee Name", "Nama Karyawan", "Emp No"])
+        self.assertEqual(sorted(result.values()), ["employee_name", "employee_number"])
+
+    def test_evaluation_beats_rule_baseline(self):
+        hasil = header_model.evaluasi()
+        self.assertGreater(hasil["model"]["akurasi"], 0.7)
+        self.assertGreater(hasil["model"]["akurasi"], hasil["baseline_aturan"]["akurasi"])
+        self.assertTrue(set(hasil["frasa_uji"]))  # frasa uji tidak ikut dilatih
+
+    def test_no_network_call(self):
+        with mock.patch("urllib.request.urlopen") as urlopen:
+            header_model.map_headers(["Nomor Pegawai", "Nama Lengkap", "Bagian"])
+            urlopen.assert_not_called()
 
 
 class UploadFormTests(SimpleTestCase):
@@ -475,9 +562,7 @@ class ViewTests(TestCase):
     def test_upload_with_ai_header_mapping(self):
         headers = ["No", "Nomor Pegawai", "Nama Lengkap", "Bagian"]
         rows = [["1", "98420", "Alya", "2700 / Haemo"]]
-        with mock.patch("ai_parser.word_parser.map_headers_with_ai",
-                        return_value={1: "employee_number", 2: "employee_name", 3: "department"}):
-            r = self.do_upload(make_docx(rows, headers))
+        r = self.do_upload(make_docx(rows, headers))  # dipetakan model ML sungguhan (tanpa mock)
         self.assertRedirects(r, reverse("ai_parser:preview_import"))
         preview = self.client.get(reverse("ai_parser:preview_import"))
         self.assertContains(preview, "dengan bantuan AI")
@@ -538,9 +623,7 @@ class AutoReadDocxTests(SimpleTestCase):
     def test_header_below_many_title_rows(self):
         doc = Document()
         self._fill(doc, title_rows=5)
-        with mock.patch.object(header_ai, "_call_claude") as call:
-            r = parse_docx(self._save(doc), ai_mapper=None)
-            call.assert_not_called()
+        r = parse_docx(self._save(doc), ai_mapper=None)
         self.assertEqual(r["summary"]["haemo_candidates"], 2)
 
     def test_nested_table(self):
@@ -558,55 +641,11 @@ class AutoReadDocxTests(SimpleTestCase):
         r = parse_docx(self._save(doc), ai_mapper=None)
         self.assertEqual(r["summary"]["haemo_candidates"], 2)
 
-    def test_ai_reads_document_without_table(self):
+    def test_no_table_raises_clear_error(self):
         doc = Document()
-        doc.add_paragraph("Please add Alya Dzihni (98420) to Haemo 2700 and Andini (98421).")
-        fake = mock.Mock(return_value=[
-            {"employee_number": "98420", "employee_name": "Alya Dzihni", "department": "2700 / Haemo", "source_row": 1},
-            {"employee_number": "98421", "employee_name": "Andini", "department": "2700 / Haemo", "source_row": 2},
-            {"employee_number": "1", "employee_name": "Lain", "department": "1340 / Tech4", "source_row": 3},
-        ])
-        r = parse_docx(self._save(doc), ai_mapper=None, ai_extractor=fake)
-        fake.assert_called_once()
-        self.assertIn("98420", fake.call_args[0][0])  # teks dokumen sampai ke AI
-        self.assertEqual(r["summary"]["header_source"], "AI")
-        self.assertEqual(r["summary"]["haemo_candidates"], 2)
-        self.assertEqual(r["summary"]["other_departments"], 1)
-        self.assertTrue(any("dibaca otomatis oleh AI" in w for w in r["warnings"]))
-
-    def test_ai_output_still_validated(self):
-        doc = Document()
-        doc.add_paragraph("daftar karyawan baru")
-        bad = lambda text: [{"employee_number": "", "employee_name": "Tanpa Nomor", "department": "2700 / Haemo"}]
-        r = parse_docx(self._save(doc), ai_mapper=None, ai_extractor=bad)
-        self.assertEqual(r["summary"]["haemo_candidates"], 0)
-        self.assertEqual(r["summary"]["needs_review"], 1)
-
-    def test_no_table_and_ai_empty_raises(self):
-        doc = Document()
-        doc.add_paragraph("tidak ada tabel")
+        doc.add_paragraph("Please add Alya Dzihni (98420) to Haemo 2700.")
         with self.assertRaisesMessage(ValueError, "Tabel recruitment tidak ditemukan"):
-            parse_docx(self._save(doc), ai_mapper=None, ai_extractor=lambda t: [])
-
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_extract_rows_no_key(self):
-        with mock.patch.object(header_ai, "_call_claude_extract") as call:
-            self.assertEqual(header_ai.extract_rows_with_ai("x"), [])
-            call.assert_not_called()
-
-    @override_settings(ANTHROPIC_API_KEY="k")
-    def test_extract_rows_parses_and_survives_errors(self):
-        raw = json.dumps([{"employee_number": 98420, "employee_name": "Alya", "department": "2700 / Haemo"}, "x"])
-        with mock.patch.object(header_ai, "_call_claude_extract", return_value=raw):
-            rows = header_ai.extract_rows_with_ai("teks")
-        self.assertEqual(rows, [{"employee_number": "98420", "employee_name": "Alya", "gender": "",
-                                 "department": "2700 / Haemo", "shift": "", "position": "", "status": "",
-                                 "remarks": "", "doc": "", "source_row": 1}])
-        for bad in (URLError("x"), TimeoutError()):
-            with mock.patch.object(header_ai, "_call_claude_extract", side_effect=bad):
-                self.assertEqual(header_ai.extract_rows_with_ai("teks"), [])
-        with mock.patch.object(header_ai, "_call_claude_extract", return_value="bukan json"):
-            self.assertEqual(header_ai.extract_rows_with_ai("teks"), [])
+            parse_docx(self._save(doc))
 
 
 class JoinDateTests(SimpleTestCase):
@@ -636,17 +675,6 @@ class JoinDateTests(SimpleTestCase):
         buf = io.BytesIO(); doc.save(buf); buf.seek(0)
         r = parse_docx(buf, ai_mapper=None)
         self.assertEqual([x["doc"] for x in r["accepted"]], ["2026-08-06", "2026-08-10"])  # kolom DOC > tanggal umum
-
-    def test_ai_finds_date_when_rules_fail(self):
-        buf = make_docx(join_text="Mohon diproses segera.")
-        r = parse_docx(buf, ai_mapper=lambda labels: {}, ai_extractor=None, ai_date=lambda text: "2026-08-06")
-        self.assertEqual(r["summary"]["join_date"], "2026-08-06")
-        self.assertTrue(any("DOC dibaca oleh AI" in w for w in r["warnings"]))
-
-    @override_settings(ANTHROPIC_API_KEY="")
-    def test_ai_date_no_key(self):
-        self.assertIsNone(header_ai.find_join_date_with_ai("teks"))
-
 
 class NewRecruitmentSubjectTests(SimpleTestCase):
     """Format HR nyata: tanggal DOC ada pada Subject / kalimat 'shall join' di atas tabel."""
@@ -682,3 +710,121 @@ class NewRecruitmentSubjectTests(SimpleTestCase):
     def test_join_phrase_beats_subject(self):
         buf = self._letter("Subject : New Recruitment on September 01st 2026", "The above staff shall join on September 03rd 2026")
         self.assertEqual(parse_docx(buf, ai_mapper=None)["summary"]["join_date"], "2026-09-03")
+
+
+def make_loading_xlsx():
+    """File loading mini: satu sheet line (Line A/B, sel proses di-merge) dan satu sheet WIP dua blok."""
+    from openpyxl import Workbook
+    wb = Workbook()
+    ws = wb.active
+    ws.title = "LN#2(A3X2)"
+    ws["A1"] = "L/N 2 SHIFT A(3 X 2)"
+    ws["A2"], ws["B2"], ws["C2"], ws["F2"] = "S/N", "PROCESS", "LINE A ", "LINE B "
+    for col, val in zip("CDEFGH", ["EMP. NO", "NAME", "DOJ", "EMP. NO", "NAME", "DOJ"]):
+        ws[f"{col}3"] = val
+    ws.append([1, "Assembly SP", "98420", "ALYA", None, "98421", "ANDINI", None])
+    ws.append([2, None, "98422", "CITRA", None, None, None, None])
+    ws.merge_cells("B4:B5")
+    ws.append([3, "Leader", None, None, None, None, None, None])
+    wip = wb.create_sheet("WIP A(3X2)")
+    wip.append(["MANPOWER LOADING HAE WIP SHIFT A (3 X 2) "])
+    wip.append(["S/N", "PROCESS", "WIP PROCESS ASSEMBLY"])
+    wip.append([None, None, "EMP. NO", "NAME", "DOJ"])
+    wip.append([1, "Vacuum MC # 6", "98423", "DEWI", None])
+    wip.append(["MANPOWER LOADING HAE WIP SHIFT B (3 X 2) "])
+    wip.append(["S/N", "PROCESS", "WIP PROCESS ASSEMBLY"])
+    wip.append([None, None, "EMP. NO", "NAME", "DOJ"])
+    wip.append([1, "Inspection", "99999", "TIDAK ADA", None])
+    wb.create_sheet("MP").append(["Emp No", "Emp Name"])
+    buf = io.BytesIO()
+    wb.save(buf)
+    buf.seek(0)
+    return buf
+
+
+class LoadingParserTests(SimpleTestCase):
+    def test_reads_lines_merged_process_and_wip_blocks(self):
+        from ai_parser.loading_parser import parse_loading_xlsx
+        rows = parse_loading_xlsx(make_loading_xlsx())
+        line = [r for r in rows if r["lini"] == "Line 2"]
+        self.assertEqual({r["shift"] for r in line}, {"A(3X2)"})
+        self.assertEqual([(r["urutan"], r["posisi"], r["label"], r["emp_no"]) for r in line], [
+            (1, "Line A", "Assembly SP", "98420"), (1, "Line B", "Assembly SP", "98421"),
+            (2, "Line A", "Assembly SP", "98422"), (2, "Line B", "Assembly SP", ""),  # sel merge -> slot kosong
+            (3, "Line A", "Leader", ""), (3, "Line B", "Leader", "")])
+        wip = [(r["shift"], r["label"], r["emp_no"], r["posisi"]) for r in rows if r["lini"] == "WIP"]
+        self.assertEqual(wip, [("A(3X2)", "Vacuum MC # 6", "98423", ""), ("B(3X2)", "Inspection", "99999", "")])
+
+    def test_process_matching(self):
+        from ai_parser.loading_parser import cocokkan_proses
+        self.assertEqual(cocokkan_proses("Vacuum MC # 6"), "Vacuum MC (Stasiun #1-#6)")
+        self.assertEqual(cocokkan_proses("1 st Inspection"), "1st Inspection")
+        self.assertEqual(cocokkan_proses("Inspect 2st Station"), "Inspect 2nd Station")
+        self.assertEqual(cocokkan_proses("Coiling "), "Coiling")
+        self.assertIsNone(cocokkan_proses("Leader"))
+
+
+class LoadingViewTests(TestCase):
+    def setUp(self):
+        from ai_parser.loading_parser import parse_loading_xlsx, simpan_loading
+        from master.models import Proses
+        make_admin()
+        make_trainer()
+        Proses.objects.create(kode="P31", nama="Assembly SP", target_harian=1800, durasi_maks_hari=60)
+        for no, nama, shift, remarks in (("98420", "Alya", "A(3X2)", ""), ("98421", "Andini", "N", ""),
+                                         ("98422", "Citra", "A(3X2)", "Abscond"), ("98423", "Dewi", "A(3X2)", ""),
+                                         ("98430", "Eka", "A(3X2)", "")):
+            Manpower.objects.create(employee_number=no, employee_name=nama, shift=shift, remarks=remarks)
+        self.ringkas = simpan_loading(parse_loading_xlsx(make_loading_xlsx()))
+        self.client.login(username="trainer_dedi", password="trainer12345")
+
+    def test_summary_after_save(self):
+        self.assertEqual(self.ringkas, {"slot": 8, "terisi": 5, "tersambung": 4, "tidak_dikenal": 1})
+
+    def test_page_shows_slots_and_flags(self):
+        from ai_parser.models import Penempatan
+        lini = Penempatan.objects.get(manpower__employee_number="98420").lini
+        r = self.client.get(reverse("ai_parser:loading"), {"lini": lini.pk})
+        self.assertContains(r, "Assembly SP")
+        self.assertContains(r, "Shift di data: N")   # 98421 masih shift N di Manpower Data
+        self.assertContains(r, "Abscond")             # remarks karyawan ditampilkan sebagai peringatan
+        self.assertContains(r, "Jabatan / pendukung")  # baris Leader
+        self.assertContains(r, "Kosong")
+
+    def test_unknown_emp_no_flagged(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.get(emp_no_tercatat="99999")
+        r = self.client.get(reverse("ai_parser:loading"), {"lini": slot.lini_id, "shift": slot.shift_id})
+        self.assertContains(r, "Tidak ada di Manpower Data")
+
+    def test_update_slot_assign_clear_and_audit(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.filter(label="Assembly SP", manpower=None).first()
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "98430"}, follow=True)
+        self.assertContains(r, "Penempatan berhasil diperbarui")
+        slot.refresh_from_db()
+        self.assertEqual(slot.manpower.employee_number, "98430")
+        self.assertTrue(AuditLog.objects.filter(objek="Manpower Loading", keterangan__contains="kosong -> 98430").exists())
+        self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"aksi": "kosongkan"})
+        slot.refresh_from_db()
+        self.assertTrue(slot.kosong)
+
+    def test_update_rejects_unknown_and_warns_double(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.filter(label="Assembly SP", manpower=None).first()
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "12345"}, follow=True)
+        self.assertContains(r, "tidak ditemukan di Manpower Data")
+        r = self.client.post(reverse("ai_parser:loading_slot_update", args=[slot.pk]), {"emp_no": "98420"}, follow=True)
+        self.assertContains(r, "Periksa penempatan ganda")
+
+    def test_requires_staff_login_and_post(self):
+        from ai_parser.models import Penempatan
+        slot = Penempatan.objects.first()
+        self.assertEqual(self.client.get(reverse("ai_parser:loading_slot_update", args=[slot.pk])).status_code, 405)
+        self.client.logout()
+        self.assertEqual(self.client.get(reverse("ai_parser:loading")).status_code, 302)
+
+    def test_empty_state(self):
+        from ai_parser.models import Penempatan
+        Penempatan.objects.all().delete()
+        self.assertContains(self.client.get(reverse("ai_parser:loading")), "Belum ada data Manpower Loading")

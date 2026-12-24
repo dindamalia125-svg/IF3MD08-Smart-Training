@@ -19,7 +19,7 @@ from master.models import Proses, Shift
 from .ai_parser import parse_manpower
 from .evaluasi import evaluasi_trainee
 from .forms import CapaianForm
-from .ml import check_capaian_anomaly, predict_proses_risk
+from .ml import check_capaian_anomaly, predict_proses_risk, rekomendasi_untuk
 from .models import Capaian, ProsesTrainee, RiwayatShift, Sertifikat, Trainee
 from .pdf import build_certificates_pdf
 from io import BytesIO
@@ -203,6 +203,7 @@ def trainee_profil(request, pk):
         "t": t, "q": request.GET.get("q", t.emp_no),
         "riwayat_shift": t.riwayat_shift.select_related("shift", "lini"),
         "proses_list": proses_list,
+        "rekomendasi": rekomendasi_untuk(t),
     })
 
 

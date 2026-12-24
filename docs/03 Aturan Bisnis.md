@@ -59,7 +59,7 @@ Kembali ke [[00 AI Context]]. Alur per fitur ada di [[02 Use Case]].
 - Trainee baru: `mulai_training` = hari ini, plus satu `RiwayatShift`. `lini` dan `kontrak_berakhir` **belum** diisi lewat parsing (diatur manual, mis. lewat admin).
 - Hasil AI/regex adalah rekomendasi. Baris `gagal`/`duplikat` ditolak saat simpan.
 - Batas `.docx`: 5 MB; teks dipotong 20.000 karakter sebelum diparse. Baris judul tabel dilewati.
-- Bila API Anthropic gagal (timeout, error jaringan, JSON tidak valid), otomatis pakai parser regex; sumber ditampilkan di halaman.
+- Jalur teks tempel memakai parser regex (sumber = `aturan`). Jalur upload Word/PDF memakai kamus alias header, lalu model ML (scikit-learn) untuk header yang belum dikenali; prediksi dengan probabilitas < 0,45 dan kelas `abaikan` tidak dipakai, dan satu field hanya untuk satu kolom.
 
 ## Audit log
 

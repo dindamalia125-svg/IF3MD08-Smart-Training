@@ -18,9 +18,14 @@ flowchart LR
     U --> T[training]
     U --> D[dashboard]
     U --> R[reports]
-    T --> AI[ai_parser.py]
-    AI -->|ada API key| C[(Anthropic API)]
-    AI -->|tanpa key| RB[parser regex]
+    T --> RB[training/ai_parser.py: parser regex]
+    T --> AP[ai_parser: upload Word/PDF]
+    AP --> LD[loading_parser.py: Manpower Loading xlsx]
+    AP --> ML[ml/header_model.py: scikit-learn]
+    T --> TML[ml/: risiko, anomali, rekomendasi]
+    AP --> OCR[ocr.py: OCR PDF scan, opsional]
+    R --> INS[insights.py: ringkasan template]
+    D --> INS
     T --> PDF[pdf.py reportlab]
     R --> X[openpyxl / reportlab]
     A --> AU[(AuditLog)]
@@ -99,8 +104,6 @@ erDiagram
 |`DJANGO_SECRET_KEY`|kunci dev|wajib diganti di produksi|
 |`DJANGO_DEBUG`|`1`|set `0` di produksi|
 |`DJANGO_ALLOWED_HOSTS`|`localhost,127.0.0.1,testserver`||
-|`ANTHROPIC_API_KEY`|kosong|kosong = parser regex|
-|`ANTHROPIC_MODEL`|`claude-sonnet-5-5`|model untuk parsing|
 |`QUALIFY_THRESHOLD`|`0.9`||
 |`TRAINING_WARNING_RATIO`|`0.9`||
 |`CONTRACT_WARNING_DAYS`|`30`||

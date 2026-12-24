@@ -11,8 +11,12 @@ Bahasa UI, nama model, dan nama field: **Bahasa Indonesia**.
 ## Stack
 Django 5.2, SQLite, reportlab (PDF), openpyxl (Excel), python-docx,
 Chart.js via CDN. Tanpa DRF/JS framework; template server-side.
-AI: Anthropic API dipanggil lewat `urllib` (bukan SDK) di `training/ai_parser.py`,
-model dari env `ANTHROPIC_MODEL`. Tanpa API key → fallback parser regex.
+AI: scikit-learn (model sendiri, tanpa API pihak ketiga). Klasifikasi header di `ai_parser/ml/`
+(`header_dataset.py`, `header_model.py`), latih ulang: `python manage.py latih_model_header`.
+Jangan menambah panggilan ke layanan AI eksternal (keputusan 2026-11-20).
+Data latih model: `python manage.py buat_capaian_sintetis` (`training/sintetis.py`) -> `training/artefak/*.csv`.
+Model training (risiko, anomali, rekomendasi) di `training/ml/`, latih dan evaluasi: `python manage.py train_ai_models [--evaluasi]`.
+OCR opsional `ai_parser/ocr.py` (`requirements-ocr.txt`). Ringkasan insight template di `reports/insights.py`.
 
 ## Aktor & peran
 - `SUPER_ADMIN`: master data, akun trainer, audit log, dashboard analitik.
@@ -54,7 +58,7 @@ Akses dibatasi dekorator `super_admin_required` / `trainer_required`
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python manage.py migrate && python manage.py seed_demo && python manage.py runserver
-Akun demo: lihat README (hanya untuk dev).
+Akun demo: lihat README (hanya untuk dev). `seed_demo --reset` menghapus data demo lama; data manpower bawaan anonim (repo publik), jangan commit data karyawan asli.
 
 ## Hal yang perlu dicek / utang teknis
 - `accounts/views.py` & `master/views.py`: ada `show_form =show_form =` (duplikat, tidak berbahaya).

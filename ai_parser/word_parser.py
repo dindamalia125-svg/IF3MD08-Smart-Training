@@ -2,9 +2,8 @@
 
 Pembagian tugas (sederhana dan aman):
 - Aturan membaca tabel (termasuk tabel bersarang dan tabel teks berpemisah tab/|) lebih dulu.
-- AI (opsional) membantu mengenali header kolom yang tidak dikenal (hanya teks header). Bila tidak
-  ada tabel yang bisa dibaca sama sekali, AI membaca seluruh isi dokumen secara otomatis
-  (`extract_rows_with_ai`) dan hasilnya tetap harus lolos validasi + konfirmasi preview.
+- Model ML milik sendiri (scikit-learn, `ml/header_model.py`) membantu mengenali header kolom yang
+  tidak ada di kamus alias. Tidak ada data yang dikirim ke layanan AI pihak ketiga.
 - Semua keputusan data (filter 2700 / Haemo, field wajib, format Emp No, duplikat) dibuat
   oleh aturan deterministik di file ini, lewat `validate_record`.
 """
@@ -14,10 +13,10 @@ import logging
 import re
 from datetime import date
 
-from django.conf import settings
 from docx import Document
 
-from .header_ai import FIELDS, extract_rows_with_ai, find_join_date_with_ai, map_headers_with_ai
+from .ml.header_dataset import FIELDS
+from .ml.header_model import map_headers
 
 logger = logging.getLogger(__name__)
 
@@ -228,7 +227,7 @@ def _header_map(cells: list[str], ai_mapper, warnings: list[str]):
                 and field not in merged:  # AI tidak boleh menimpa aturan atau memakai field dua kali
             merged[index] = field
     if REQUIRED_HEADERS <= set(merged):
-        warnings.append("Sebagian header dikenali dengan bantuan AI; periksa kolom pada preview.")
+        warnings.append("Sebagian header dikenali dengan bantuan AI (model ML); periksa kolom pada preview.")
         return merged, "AI"
     return None, ""
 
@@ -354,21 +353,15 @@ def document_text(doc, limit: int = 20000) -> str:
     return "\n".join(lines)[:limit]
 
 
-def parse_docx(file, ai_mapper="default", ai_extractor="default", ai_date="default") -> dict:
+def parse_docx(file, ai_mapper="default") -> dict:
     """Baca dokumen recruitment otomatis. `file` boleh path atau file-like (UploadedFile).
 
-    Urutan: (1) tabel Word (termasuk bersarang) -> (2) tabel teks berpemisah tab/| ->
-    (3) AI membaca seluruh dokumen bila (1) dan (2) tidak menemukan header.
-    ai_mapper: "default" = pakai AI bila ANTHROPIC_API_KEY ada; None = tanpa AI; atau fungsi(labels)
-    -> {indeks: field}. ai_extractor: "default" mengikuti ai_mapper; None = tanpa AI; atau
-    fungsi(teks) -> list baris mentah (dipakai untuk tes).
+    Urutan: (1) tabel Word (termasuk bersarang) -> (2) tabel teks berpemisah tab/|.
+    ai_mapper: "default" = model ML klasifikasi header; None = aturan saja; atau fungsi(labels)
+    -> {indeks: field} (dipakai untuk tes).
     """
-    if ai_extractor == "default":
-        ai_extractor = None if ai_mapper is None else extract_rows_with_ai
-    if ai_date == "default":
-        ai_date = None if ai_mapper is None else find_join_date_with_ai
     if ai_mapper == "default":
-        ai_mapper = map_headers_with_ai
+        ai_mapper = map_headers
     doc = Document(file)
     join_date = extract_join_date(doc)
     warnings: list[str] = []
@@ -398,24 +391,8 @@ def parse_docx(file, ai_mapper="default", ai_extractor="default", ai_date="defau
             raw = {name: values[i] for i, name in enumerate(headers) if name and i < len(values)}
             raw_rows.append({**raw, "source_row": row_number})
 
-    if not found_table and ai_extractor is not None:
-        text = document_text(doc)
-        if text.strip():
-            raw_rows = ai_extractor(text) or []
-            if raw_rows:
-                found_table, header_source = True, "AI"
-                warnings.append("Struktur tabel tidak dikenali oleh aturan, sehingga isi dokumen dibaca otomatis oleh AI. "
-                                "Periksa seluruh baris pada preview sebelum mengonfirmasi.")
-
-    if not join_date and ai_date is not None and found_table:
-        join_date = ai_date(document_text(doc))  # aturan gagal menemukan DOC -> AI membaca dokumen
-        if join_date and not any(parse_date(r.get("doc", "")) for r in raw_rows):
-            warnings.append("Tanggal DOC dibaca oleh AI; periksa pada preview.")
-
     if not found_table:
-        hint = "" if ai_extractor is None or settings.ANTHROPIC_API_KEY else \
-            " Untuk dokumen tanpa tabel, aktifkan pembacaan AI dengan mengatur ANTHROPIC_API_KEY."
         raise ValueError(
-            "Tabel recruitment tidak ditemukan. Pastikan header berisi Emp. No, Employee Name, dan Sect/Dept." + hint
+            "Tabel recruitment tidak ditemukan. Pastikan header berisi Emp. No, Employee Name, dan Sect/Dept."
         )
     return build_result(raw_rows, join_date, header_source, warnings)

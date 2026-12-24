@@ -45,7 +45,7 @@ def rekap_rows(start, end):
     return rows
 
 
-def build_xlsx(rows, judul):
+def build_xlsx(rows, judul, ringkasan=None):
     wb = Workbook()
     ws = wb.active
     ws.title = "Rekap Training"
@@ -63,12 +63,20 @@ def build_xlsx(rows, judul):
         row[0].number_format = "0%"
     for col, width in zip("ABCDEF", (12, 28, 20, 10, 10, 10)):
         ws.column_dimensions[col].width = width
+    if ringkasan:
+        rs = wb.create_sheet("Ringkasan")
+        rs.column_dimensions["A"].width = 110
+        rs.append(["Ringkasan Insight"])
+        rs["A1"].font = Font(bold=True, size=13)
+        for kalimat in ringkasan:
+            rs.append([kalimat])
+            rs.cell(row=rs.max_row, column=1).alignment = Alignment(wrap_text=True, vertical="top")
     buf = BytesIO()
     wb.save(buf)
     return buf.getvalue()
 
 
-def build_pdf(rows, judul):
+def build_pdf(rows, judul, ringkasan=None):
     buf = BytesIO()
     doc = SimpleDocTemplate(buf, pagesize=landscape(A4), title=judul, leftMargin=30, rightMargin=30)
     styles = getSampleStyleSheet()
@@ -80,5 +88,11 @@ def build_pdf(rows, judul):
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#F5F7FA")]),
         ("ALIGN", (3, 0), (-1, -1), "RIGHT"),
     ]))
-    doc.build([Paragraph(judul, styles["Title"]), Spacer(1, 10), table])
+    cerita = [Paragraph(judul, styles["Title"]), Spacer(1, 10)]
+    if ringkasan:
+        cerita.append(Paragraph("Ringkasan Insight", styles["Heading3"]))
+        cerita += [Paragraph(f"• {kalimat}", styles["BodyText"]) for kalimat in ringkasan]
+        cerita.append(Spacer(1, 12))
+    cerita.append(table)
+    doc.build(cerita)
     return buf.getvalue()

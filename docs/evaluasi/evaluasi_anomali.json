@@ -1,0 +1,97 @@
+{
+  "fitur": [
+    "pct_target",
+    "reject_rate",
+    "dev_output_log",
+    "dev_reject_log",
+    "sama_kemarin"
+  ],
+  "jumlah_baris": 21849,
+  "jumlah_train": 16364,
+  "jumlah_test": 5485,
+  "anomali_test": 45,
+  "jenis_test": {
+    "tukar_digit": 13,
+    "hilang_digit": 9,
+    "kali_10": 14,
+    "salin_kemarin": 9
+  },
+  "metode": [
+    {
+      "nama": "Aturan 150% target",
+      "tp": 14,
+      "fp": 0,
+      "fn": 31,
+      "precision": 1.0,
+      "recall": 0.311,
+      "f1": 0.475,
+      "deteksi_per_jenis": {
+        "kali_10": 1.0,
+        "tukar_digit": 0.0,
+        "hilang_digit": 0.0,
+        "salin_kemarin": 0.0
+      }
+    },
+    {
+      "nama": "Aturan histori (tanpa model)",
+      "tp": 30,
+      "fp": 246,
+      "fn": 15,
+      "precision": 0.109,
+      "recall": 0.667,
+      "f1": 0.187,
+      "deteksi_per_jenis": {
+        "kali_10": 1.0,
+        "tukar_digit": 0.0,
+        "hilang_digit": 0.778,
+        "salin_kemarin": 1.0
+      }
+    },
+    {
+      "nama": "IsolationForest saja",
+      "tp": 17,
+      "fp": 18,
+      "fn": 28,
+      "precision": 0.486,
+      "recall": 0.378,
+      "f1": 0.425,
+      "deteksi_per_jenis": {
+        "kali_10": 0.643,
+        "tukar_digit": 0.0,
+        "hilang_digit": 0.889,
+        "salin_kemarin": 0.0
+      }
+    },
+    {
+      "nama": "Hybrid (dipakai sistem)",
+      "tp": 30,
+      "fp": 14,
+      "fn": 15,
+      "precision": 0.682,
+      "recall": 0.667,
+      "f1": 0.674,
+      "deteksi_per_jenis": {
+        "kali_10": 1.0,
+        "tukar_digit": 0.0,
+        "hilang_digit": 0.778,
+        "salin_kemarin": 1.0
+      }
+    },
+    {
+      "nama": "Random Forest (berlabel, pembanding)",
+      "tp": 32,
+      "fp": 0,
+      "fn": 13,
+      "precision": 1.0,
+      "recall": 0.711,
+      "f1": 0.831,
+      "deteksi_per_jenis": {
+        "kali_10": 1.0,
+        "tukar_digit": 0.0,
+        "hilang_digit": 1.0,
+        "salin_kemarin": 1.0
+      }
+    }
+  ],
+  "seed": 42
+}

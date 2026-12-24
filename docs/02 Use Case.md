@@ -83,3 +83,11 @@ Trainee aktif dengan `kontrak_berakhir` dalam 30 hari ke depan. Menampilkan lini
 ## Pengecualian akses
 
 Trainer membuka halaman Super Admin (dan sebaliknya) → pesan "Anda tidak memiliki akses ke halaman tersebut." lalu redirect ke dashboard masing-masing.
+
+## Manpower Loading (`/manpower/loading/`, Super Admin & Trainer)
+
+Menampilkan penempatan operator per lini (Line 1-3, WIP) dan shift, per proses dan slot (Line A/B), sesuai file Manpower Loading.
+Ringkasan per blok: slot proses, terisi, kosong, dan penempatan yang perlu dicek. Penanda per slot:
+Emp No tidak ada di Manpower Data, orang di lebih dari satu slot, remarks (mis. Abscond), dan shift di Manpower Data berbeda dengan shift blok.
+Trainer dapat mengisi slot dengan Emp No atau mengosongkannya; Emp No harus ada di Manpower Data, penempatan ganda diberi peringatan, dan setiap perubahan dicatat di Audit Log ("Ubah data", objek "Manpower Loading").
+Data dimuat dengan `seed_demo` (bawaan anonim `training/seed_data/loading.csv`, atau `--loading <file.xlsx>`); memuat ulang mengganti seluruh isi loading.

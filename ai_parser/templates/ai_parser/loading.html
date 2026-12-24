@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Manpower Loading{% endblock %}
+{% block content %}
+<style>
+  .ld-tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin-top:8px;overflow-x:auto;scrollbar-width:thin}
+  .ld-tabs a{padding:12px 16px;color:var(--mut);font:500 14px/20px var(--font-body);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap}
+  .ld-tabs a.active{font-weight:600;color:var(--primary);border-bottom-color:var(--primary)}
+  .ld-tabs a:hover{text-decoration:none;background:#E9EEF6;color:var(--ink)}
+  .ld-shift{margin-top:0}.ld-shift a{padding:8px 14px;font-size:13px}
+  .ld-kpis{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:1024px){.ld-kpis{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:600px){.ld-kpis .kpi{padding:12px 16px}.ld-kpis .kpi b{font-size:22px;line-height:28px}}
+  .ld-table td{vertical-align:top}
+  .ld-table td.ld-label{font-weight:600;min-width:180px}
+  .ld-cell{min-width:220px}
+  .ld-cell .emp{font-weight:600}
+  .ld-cell .flags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+  .ld-cell.ld-kosong{color:var(--mut);font-style:italic}
+  .ld-cell form{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:4px}
+  .ld-cell form input{width:110px}
+  .ld-jabatan{font-weight:400;color:var(--mut);font-size:12px;display:block}
+</style>
+<h1 class="title"><i class="dot"></i> Manpower Loading</h1>
+{% if kosong %}
+  <div class="card">
+    <p><b>Belum ada data Manpower Loading.</b></p>
+    <p class="muted">Isi data dengan <code>python manage.py seed_demo --tanpa-akun</code>, atau muat file loading sendiri dengan <code>--loading &lt;file.xlsx&gt;</code>.</p>
+  </div>
+{% else %}
+<p class="muted">Section 2700 / Haemo · {{ total_slot }} slot proses di semua lini, {{ total_kosong }} kosong. Penempatan dapat diubah per slot; setiap perubahan tercatat di Audit Log.</p>
+
+<nav class="ld-tabs" aria-label="Pilih lini">{% for t in lini_tabs %}<a href="{{ t.url }}" class="{% if t.aktif %}active{% endif %}">{{ t.nama }}</a>{% endfor %}</nav>
+<nav class="ld-tabs ld-shift" aria-label="Pilih shift">{% for t in shift_tabs %}<a href="{{ t.url }}" class="{% if t.aktif %}active{% endif %}">Shift {{ t.kode }}</a>{% endfor %}</nav>
+
+<div class="kpis ld-kpis" style="margin:16px 0">
+  <div class="kpi"><b>{{ ringkas.slot }}</b><span>Slot proses · {{ sel.lini__nama }} {{ sel.shift__kode }}</span></div>
+  <div class="kpi"><b>{{ ringkas.terisi }}</b><span>Slot terisi</span></div>
+  <div class="kpi"><b>{{ ringkas.kosong }}</b><span>Slot kosong</span></div>
+  <div class="kpi"><b>{{ ringkas.dicek }}</b><span>Penempatan perlu dicek</span></div>
+</div>
+
+<div style="overflow-x:auto"><table class="t ld-table">
+  <thead><tr><th>S/N</th><th>Proses / Jabatan</th>{% for p in posisi %}<th>{{ p|default:"Slot" }}</th>{% endfor %}</tr></thead>
+  <tbody>
+  {% for row in rows %}
+  <tr>
+    <td>{{ row.urutan }}</td>
+    {% if row.tampil_label %}<td class="ld-label" rowspan="{{ row.rowspan }}">{{ row.label }}{% if row.jabatan %}<span class="ld-jabatan">Jabatan / pendukung</span>{% endif %}</td>{% endif %}
+    {% for c in row.list_cells %}
+    {% if not c %}<td></td>{% else %}
+    <td class="ld-cell{% if c.slot.kosong %} ld-kosong{% endif %}">
+      {% if c.slot.manpower %}
+        <a class="emp" href="{% url 'ai_parser:manpower_profile' c.slot.manpower.pk %}">{{ c.slot.manpower.employee_number }}</a> {{ c.slot.manpower.employee_name }}
+        <div class="muted">DOC {{ c.slot.manpower.doc|date:"d M Y"|default:"—" }} · {{ c.slot.manpower.status|default:"—" }}</div>
+      {% elif c.slot.emp_no_tercatat %}
+        <span class="emp">{{ c.slot.emp_no_tercatat }}</span>
+      {% else %}Kosong{% endif %}
+      {% if c.flags %}<div class="flags">{% for kelas, teks in c.flags %}<span class="badge {{ kelas }}">{{ teks }}</span>{% endfor %}</div>{% endif %}
+      {% if c.edit %}
+        <form method="post" action="{% url 'ai_parser:loading_slot_update' c.slot.pk %}">{% csrf_token %}
+          <label class="muted" for="emp-{{ c.slot.pk }}">Emp No</label>
+          <input id="emp-{{ c.slot.pk }}" name="emp_no" value="{{ c.slot.manpower.employee_number|default:c.slot.emp_no_tercatat }}" maxlength="30" autofocus>
+          <button class="btn sm primary" type="submit">Simpan</button>
+          {% if not c.slot.kosong %}<button class="btn sm danger" type="submit" name="aksi" value="kosongkan">Kosongkan</button>{% endif %}
+          <a class="btn sm" href="{{ kembali }}">Batal</a>
+        </form>
+      {% else %}
+        <div><a class="btn link" href="{{ kembali }}&amp;ubah={{ c.slot.pk }}#emp-{{ c.slot.pk }}" style="font-size:12px">Ubah</a></div>
+      {% endif %}
+    </td>
+    {% endif %}
+    {% endfor %}
+  </tr>
+  {% endfor %}
+  </tbody>
+</table></div>
+{% endif %}
+{% endblock %}

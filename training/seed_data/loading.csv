@@ -1,0 +1,761 @@
+lini,shift,posisi,urutan,label,emp_no
+WIP,A(5X2),,1,JMS Pack,98123
+WIP,A(5X2),,2,PACKING BOY,41486
+WIP,A(5X2),,3,PACKING BOY,41788
+WIP,A(5X2),,4,Trainer,83529
+WIP,A(5X2),,5,Vacuum MC # 6,
+WIP,A(5X2),,6,Vacuum MC # 6,
+WIP,A(5X2),,7,Ass. Tube Cap Double,
+WIP,A(5X2),,8,Ass. Tube Cap Double,
+WIP,A(5X2),,9,Ass. Tube Cap Single,
+WIP,A(5X2),,10,Ass. Tube Cap Single,
+WIP,A(5X2),,11,Inspection,
+WIP,A(5X2),,12,OMO,
+WIP,B(5X2),,1,JMS Pack,98309
+WIP,B(5X2),,2,PACKING BOY,41510
+WIP,B(5X2),,3,PACKING BOY,41616
+WIP,B(5X2),,4,Trainer,83968
+WIP,B(5X2),,5,Vacuum MC # 6,
+WIP,B(5X2),,6,Vacuum MC # 6,
+WIP,B(5X2),,7,Ass. Tube Cap Double,
+WIP,B(5X2),,8,Ass. Tube Cap Double,
+WIP,B(5X2),,9,Ass. Tube Cap Single,
+WIP,B(5X2),,10,Ass. Tube Cap Single,
+WIP,B(5X2),,11,Inspection,
+WIP,B(5X2),,12,OMO,
+WIP,N,,1,Leader Incharge WIP,80297
+WIP,N,,2,2nd Inspection,83829
+WIP,N,,3,2nd Inspection,
+WIP,N,,4,2nd Inspection,
+WIP,N,,5,2nd Inspection,
+WIP,N,,6,2nd Inspection,
+WIP,N,,7,2nd Inspection,
+WIP,A(3X2),,1,Vacuum MC #1,98941
+WIP,A(3X2),,2,Vacuum MC #1,98950
+WIP,A(3X2),,3,Ass. Tube Cap Double,97490
+WIP,A(3X2),,4,Ass. Tube Cap Double,98975
+WIP,A(3X2),,5,Ass. Tube Cap Single,97629
+WIP,A(3X2),,6,Ass. Tube Cap Single,83270
+WIP,A(3X2),,7,Inspection,82898
+WIP,A(3X2),,8,Vacuum MC#2,98161
+WIP,A(3X2),,9,Vacuum MC#2,97607
+WIP,A(3X2),,10,Ass. Tube Cap Double,98414
+WIP,A(3X2),,11,Ass. Tube Cap Double,97298
+WIP,A(3X2),,12,Ass. Tube Cap Single,97721
+WIP,A(3X2),,13,Ass. Tube Cap Single,98829
+WIP,A(3X2),,14,Inspection,81534
+WIP,A(3X2),,15,Vacuum MC # 3,98496
+WIP,A(3X2),,16,Vacuum MC # 3,98751
+WIP,A(3X2),,17,Ass. Tube Cap Double,98082
+WIP,A(3X2),,18,Ass. Tube Cap Double,98347
+WIP,A(3X2),,19,Ass. Tube Cap Single,98092
+WIP,A(3X2),,20,Ass. Tube Cap Single,98865
+WIP,A(3X2),,21,Inspection,83069
+WIP,A(3X2),,22,Vacuum MC # 4,98637
+WIP,A(3X2),,23,Vacuum MC # 4,98628
+WIP,A(3X2),,24,Ass. Tube Cap Double,98154
+WIP,A(3X2),,25,Ass. Tube Cap Double,98114
+WIP,A(3X2),,26,Ass. Tube Cap Single,98351
+WIP,A(3X2),,27,Ass. Tube Cap Single,98850
+WIP,A(3X2),,28,Inspection,96534
+WIP,A(3X2),,29,Vacuum MC # 5,98491
+WIP,A(3X2),,30,Vacuum MC # 5,98478
+WIP,A(3X2),,31,Ass. Tube Cap Double,98003
+WIP,A(3X2),,32,Ass. Tube Cap Double,98407
+WIP,A(3X2),,33,Ass. Tube Cap Single,98920
+WIP,A(3X2),,34,Ass. Tube Cap Single,98019
+WIP,A(3X2),,35,Inspection,98112
+WIP,A(3X2),,36,Vacuum MC # 6,98969
+WIP,A(3X2),,37,Vacuum MC # 6,98899
+WIP,A(3X2),,38,Ass. Tube Cap Double,98951
+WIP,A(3X2),,39,Ass. Tube Cap Double,98296
+WIP,A(3X2),,40,Ass. Tube Cap Single,98769
+WIP,A(3X2),,41,Ass. Tube Cap Single,98148
+WIP,A(3X2),,42,Inspection,98574
+WIP,A(3X2),,43,Auto DPM Machine,83097
+WIP,A(3X2),,44,Sorting Blood,98311
+WIP,A(3X2),,45,Sorting Blood,98771
+WIP,A(3X2),,46,Sorting Blood,98878
+WIP,A(3X2),,47,Sorting Blood,98029
+WIP,A(3X2),,48,Auto Pump Tube MC #1,83256
+WIP,A(3X2),,49,Auto Pump Tube MC #1,83157
+WIP,A(3X2),,50,Auto Pump Tube MC #2,96897
+WIP,A(3X2),,51,MANUAL DPM,97178
+WIP,A(3X2),,52,MANUAL DPM,98760
+WIP,A(3X2),,53,MANUAL DPM,97770
+WIP,A(3X2),,54,MANUAL DPM,97098
+WIP,A(3X2),,55,MANUAL DPM,98881
+WIP,A(3X2),,56,MANUAL DPM,97276
+WIP,A(3X2),,57,MANUAL DPM,
+WIP,A(3X2),,58,OMO,96166
+WIP,A(3X2),,59,OMO,97182
+WIP,A(3X2),,60,OMO,98314
+WIP,A(3X2),,61,OMO,82164
+WIP,A(3X2),,62,OMO,98479
+WIP,A(3X2),,63,OMO,98802
+WIP,A(3X2),,64,CAPPING B,98329
+WIP,A(3X2),,65,CAPPING B,98757
+WIP,A(3X2),,66,JMS Pack,87555
+WIP,A(3X2),,67,JMS Pack,97352
+WIP,A(3X2),,68,Auto SP & Needle,83778
+WIP,A(3X2),,69,Logistic,97161
+WIP,A(3X2),,70,Sub Leader Logistic,83766
+WIP,A(3X2),,71,Sub Leader Packing,41283
+WIP,B(3X2),,1,Vacuum MC #1,97845
+WIP,B(3X2),,2,Vacuum MC #1,98873
+WIP,B(3X2),,3,Ass. Tube Cap Double,97614
+WIP,B(3X2),,4,Ass. Tube Cap Double,98147
+WIP,B(3X2),,5,Ass. Tube Cap Single,98146
+WIP,B(3X2),,6,Ass. Tube Cap Single,98948
+WIP,B(3X2),,7,Inspection,83475
+WIP,B(3X2),,8,Vacuum MC#2,98863
+WIP,B(3X2),,9,Vacuum MC#2,98179
+WIP,B(3X2),,10,Ass. Tube Cap Double,
+WIP,B(3X2),,11,Ass. Tube Cap Double,97814
+WIP,B(3X2),,12,Ass. Tube Cap Single,
+WIP,B(3X2),,13,Ass. Tube Cap Single,97775
+WIP,B(3X2),,14,Inspection,98378
+WIP,B(3X2),,15,Vacuum MC # 3,98953
+WIP,B(3X2),,16,Vacuum MC # 3,
+WIP,B(3X2),,17,Ass. Tube Cap Double,98042
+WIP,B(3X2),,18,Ass. Tube Cap Double,98747
+WIP,B(3X2),,19,Ass. Tube Cap Single,98824
+WIP,B(3X2),,20,Ass. Tube Cap Single,98026
+WIP,B(3X2),,21,Inspection,81452
+WIP,B(3X2),,22,Vacuum MC # 4,98326
+WIP,B(3X2),,23,Vacuum MC # 4,98028
+WIP,B(3X2),,24,Ass. Tube Cap Double,98169
+WIP,B(3X2),,25,Ass. Tube Cap Double,98782
+WIP,B(3X2),,26,Ass. Tube Cap Single,98244
+WIP,B(3X2),,27,Ass. Tube Cap Single,98774
+WIP,B(3X2),,28,Inspection,83557
+WIP,B(3X2),,29,Vacuum MC # 5,98497
+WIP,B(3X2),,30,Vacuum MC # 5,98656
+WIP,B(3X2),,31,Ass. Tube Cap Double,98910
+WIP,B(3X2),,32,Ass. Tube Cap Double,98949
+WIP,B(3X2),,33,Ass. Tube Cap Single,98823
+WIP,B(3X2),,34,Ass. Tube Cap Single,98087
+WIP,B(3X2),,35,Inspection,96280
+WIP,B(3X2),,36,Vacuum MC # 6,98903
+WIP,B(3X2),,37,Vacuum MC # 6,98983
+WIP,B(3X2),,38,Ass. Tube Cap Double,98755
+WIP,B(3X2),,39,Ass. Tube Cap Double,98036
+WIP,B(3X2),,40,Ass. Tube Cap Single,98418
+WIP,B(3X2),,41,Ass. Tube Cap Single,98509
+WIP,B(3X2),,42,Inspection,98926
+WIP,B(3X2),,43,Auto DPM Machine,82145
+WIP,B(3X2),,44,Sorting Blood,97372
+WIP,B(3X2),,45,Sorting Blood,98298
+WIP,B(3X2),,46,Sorting Blood,98507
+WIP,B(3X2),,47,Sorting Blood,83083
+WIP,B(3X2),,48,Auto Pump Tube MC #1,82754
+WIP,B(3X2),,49,Auto Pump Tube MC #1,83666
+WIP,B(3X2),,50,Auto Pump Tube MC #2,97387
+WIP,B(3X2),,51,MANUAL DPM,97327
+WIP,B(3X2),,52,MANUAL DPM,98869
+WIP,B(3X2),,53,MANUAL DPM,98848
+WIP,B(3X2),,54,MANUAL DPM,98978
+WIP,B(3X2),,55,MANUAL DPM,98547
+WIP,B(3X2),,56,MANUAL DPM,98374
+WIP,B(3X2),,57,MANUAL DPM,
+WIP,B(3X2),,58,OMO,97499
+WIP,B(3X2),,59,OMO,97546
+WIP,B(3X2),,60,OMO,98327
+WIP,B(3X2),,61,OMO,81751
+WIP,B(3X2),,62,OMO,98141
+WIP,B(3X2),,63,OMO,98324
+WIP,B(3X2),,64,CAPPING B,98078
+WIP,B(3X2),,65,CAPPING B,98488
+WIP,B(3X2),,66,JMS Pack,83883
+WIP,B(3X2),,67,JMS Pack,98286
+WIP,B(3X2),,68,Auto SP & Needle,82472
+WIP,B(3X2),,69,Logistic,97357
+WIP,B(3X2),,70,Sub Leader Logistic,83886
+WIP,B(3X2),,71,Sub Leader Packing,41536
+WIP,C(3X2),,1,Vacuum MC #1,98994
+WIP,C(3X2),,2,Vacuum MC #1,98804
+WIP,C(3X2),,3,Ass. Tube Cap Double,83659
+WIP,C(3X2),,4,Ass. Tube Cap Double,98544
+WIP,C(3X2),,5,Ass. Tube Cap Single,83028
+WIP,C(3X2),,6,Ass. Tube Cap Single,82175
+WIP,C(3X2),,7,Inspection,97635
+WIP,C(3X2),,8,Vacuum MC#2,98204
+WIP,C(3X2),,9,Vacuum MC#2,98989
+WIP,C(3X2),,10,Ass. Tube Cap Double,97033
+WIP,C(3X2),,11,Ass. Tube Cap Double,83843
+WIP,C(3X2),,12,Ass. Tube Cap Single,98889
+WIP,C(3X2),,13,Ass. Tube Cap Single,98367
+WIP,C(3X2),,14,Inspection,83183
+WIP,C(3X2),,15,Vacuum MC # 3,98419
+WIP,C(3X2),,16,Vacuum MC # 3,98521
+WIP,C(3X2),,17,Ass. Tube Cap Double,98054
+WIP,C(3X2),,18,Ass. Tube Cap Double,98685
+WIP,C(3X2),,19,Ass. Tube Cap Single,98297
+WIP,C(3X2),,20,Ass. Tube Cap Single,98827
+WIP,C(3X2),,21,Inspection,83355
+WIP,C(3X2),,22,Vacuum MC # 4,98077
+WIP,C(3X2),,23,Vacuum MC # 4,98293
+WIP,C(3X2),,24,Ass. Tube Cap Double,98745
+WIP,C(3X2),,25,Ass. Tube Cap Double,98159
+WIP,C(3X2),,26,Ass. Tube Cap Single,98667
+WIP,C(3X2),,27,Ass. Tube Cap Single,98732
+WIP,C(3X2),,28,Inspection,82032
+WIP,C(3X2),,29,Vacuum MC # 5,98451
+WIP,C(3X2),,30,Vacuum MC # 5,98344
+WIP,C(3X2),,31,Ass. Tube Cap Double,98976
+WIP,C(3X2),,32,Ass. Tube Cap Double,98930
+WIP,C(3X2),,33,Ass. Tube Cap Single,98417
+WIP,C(3X2),,34,Ass. Tube Cap Single,97718
+WIP,C(3X2),,35,Inspection,97363
+WIP,C(3X2),,36,Vacuum MC # 6,98790
+WIP,C(3X2),,37,Vacuum MC # 6,98543
+WIP,C(3X2),,38,Ass. Tube Cap Double,98144
+WIP,C(3X2),,39,Ass. Tube Cap Double,98822
+WIP,C(3X2),,40,Ass. Tube Cap Single,98523
+WIP,C(3X2),,41,Ass. Tube Cap Single,98359
+WIP,C(3X2),,42,Inspection,98084
+WIP,C(3X2),,43,Auto DPM Machine,89930
+WIP,C(3X2),,44,Sorting Blood,98740
+WIP,C(3X2),,45,Sorting Blood,98015
+WIP,C(3X2),,46,Sorting Blood,98936
+WIP,C(3X2),,47,Sorting Blood,97370
+WIP,C(3X2),,48,Auto Pump Tube MC #1,83473
+WIP,C(3X2),,49,Auto Pump Tube MC #1,83125
+WIP,C(3X2),,50,Auto Pump Tube MC #2,82416
+WIP,C(3X2),,51,MANUAL DPM,98343
+WIP,C(3X2),,52,MANUAL DPM,98996
+WIP,C(3X2),,53,MANUAL DPM,98971
+WIP,C(3X2),,54,MANUAL DPM,97886
+WIP,C(3X2),,55,MANUAL DPM,98290
+WIP,C(3X2),,56,MANUAL DPM,98320
+WIP,C(3X2),,57,MANUAL DPM,
+WIP,C(3X2),,58,OMO,83602
+WIP,C(3X2),,59,OMO,98121
+WIP,C(3X2),,60,OMO,98750
+WIP,C(3X2),,61,OMO,98025
+WIP,C(3X2),,62,OMO,83370
+WIP,C(3X2),,63,OMO,98076
+WIP,C(3X2),,64,CAPPING B,98007
+WIP,C(3X2),,65,CAPPING B,98468
+WIP,C(3X2),,66,JMS Pack,83324
+WIP,C(3X2),,67,JMS Pack,97724
+WIP,C(3X2),,68,Auto SP & Needle,82214
+WIP,C(3X2),,69,Logistic,97797
+WIP,C(3X2),,70,Sub Leader Logistic,85061
+WIP,C(3X2),,71,Sub Leader Packing,40309
+Line 1,A(3X2),Line A,1,Assembly SP,98085
+Line 1,A(3X2),Line B,1,Assembly SP,98546
+Line 1,A(3X2),Line A,2,Assembly SP,98109
+Line 1,A(3X2),Line B,2,Assembly SP,98486
+Line 1,A(3X2),Line A,3,Assembly Pump Stopper,98864
+Line 1,A(3X2),Line B,3,Assembly Pump Stopper,98027
+Line 1,A(3X2),Line A,4,Assembly Pump Stopper,98214
+Line 1,A(3X2),Line B,4,Assembly Pump Stopper,98336
+Line 1,A(3X2),Line A,5,Assembly Needle,98051
+Line 1,A(3X2),Line B,5,Assembly Needle,98895
+Line 1,A(3X2),Line A,6,Assembly Chamber,98966
+Line 1,A(3X2),Line B,6,Assembly Chamber,98034
+Line 1,A(3X2),Line A,7,Assembly Chamber,98349
+Line 1,A(3X2),Line B,7,Assembly Chamber,98322
+Line 1,A(3X2),Line A,8,Assembly Chamber,98006
+Line 1,A(3X2),Line B,8,Assembly Chamber,98363
+Line 1,A(3X2),Line A,9,Assembly Chamber,
+Line 1,A(3X2),Line B,9,Assembly Chamber,
+Line 1,A(3X2),Line A,10,1 st Inspection,98490
+Line 1,A(3X2),Line B,10,1 st Inspection,98010
+Line 1,A(3X2),Line A,11,Assembly DPM,
+Line 1,A(3X2),Line B,11,Assembly DPM,
+Line 1,A(3X2),Line A,12,2nd Inspection,98360
+Line 1,A(3X2),Line B,12,2nd Inspection,98453
+Line 1,A(3X2),Line A,13,Coiling,98785
+Line 1,A(3X2),Line B,13,Coiling,98858
+Line 1,A(3X2),Line A,14,Coiling,98735
+Line 1,A(3X2),Line B,14,Coiling,98512
+Line 1,A(3X2),Line A,15,Coiling,98485
+Line 1,A(3X2),Line B,15,Coiling,98237
+Line 1,A(3X2),Line A,16,Coiling,98064
+Line 1,A(3X2),Line B,16,Coiling,98739
+Line 1,A(3X2),Line A,17,Coiling,98846
+Line 1,A(3X2),Line B,17,Coiling,98995
+Line 1,A(3X2),Line A,18,Sealing,98924
+Line 1,A(3X2),Line B,18,Sealing,
+Line 1,A(3X2),Line A,19,Final Inspection,98340
+Line 1,A(3X2),Line B,19,Final Inspection,
+Line 1,A(3X2),Line A,20,Packing,98633
+Line 1,A(3X2),Line B,20,Packing,
+Line 1,A(3X2),Line A,21,Additional,98005
+Line 1,A(3X2),Line B,21,Additional,98588
+Line 1,A(3X2),Line A,22,Additional,
+Line 1,A(3X2),Line B,22,Additional,
+Line 1,A(3X2),Line A,23,Material Handle,96272
+Line 1,A(3X2),Line B,23,Material Handle,
+Line 1,A(3X2),Line A,24,Sub-Leader Line,91368
+Line 1,A(3X2),Line B,24,Sub-Leader Line,85847
+Line 1,A(3X2),Line A,25,Leader,
+Line 1,A(3X2),Line B,25,Leader,
+Line 1,A(3X2),Line A,26,Supervisor,
+Line 1,A(3X2),Line B,26,Supervisor,
+Line 2,A(3X2),Line A,1,Assembly SP,98801
+Line 2,A(3X2),Line B,1,Assembly SP,98877
+Line 2,A(3X2),Line A,2,Assembly SP,97726
+Line 2,A(3X2),Line B,2,Assembly SP,98661
+Line 2,A(3X2),Line A,3,Assembly Pump Stopper,97692
+Line 2,A(3X2),Line B,3,Assembly Pump Stopper,98564
+Line 2,A(3X2),Line A,4,Assembly Pump Stopper,98057
+Line 2,A(3X2),Line B,4,Assembly Pump Stopper,98927
+Line 2,A(3X2),Line A,5,Assembly Needle,96224
+Line 2,A(3X2),Line B,5,Assembly Needle,98284
+Line 2,A(3X2),Line A,6,Assembly Chamber,98020
+Line 2,A(3X2),Line B,6,Assembly Chamber,98052
+Line 2,A(3X2),Line A,7,Assembly Chamber,98868
+Line 2,A(3X2),Line B,7,Assembly Chamber,97732
+Line 2,A(3X2),Line A,8,Assembly Chamber,97306
+Line 2,A(3X2),Line B,8,Assembly Chamber,98155
+Line 2,A(3X2),Line A,9,Assembly Chamber,
+Line 2,A(3X2),Line B,9,Assembly Chamber,
+Line 2,A(3X2),Line A,10,1 st Inspection,96226
+Line 2,A(3X2),Line B,10,1 st Inspection,97510
+Line 2,A(3X2),Line A,11,Assembly DPM,
+Line 2,A(3X2),Line B,11,Assembly DPM,
+Line 2,A(3X2),Line A,12,2nd Inspection,97479
+Line 2,A(3X2),Line B,12,2nd Inspection,98960
+Line 2,A(3X2),Line A,13,Coiling,97190
+Line 2,A(3X2),Line B,13,Coiling,83951
+Line 2,A(3X2),Line A,14,Coiling,98368
+Line 2,A(3X2),Line B,14,Coiling,97093
+Line 2,A(3X2),Line A,15,Coiling,98348
+Line 2,A(3X2),Line B,15,Coiling,98506
+Line 2,A(3X2),Line A,16,Coiling,98081
+Line 2,A(3X2),Line B,16,Coiling,98659
+Line 2,A(3X2),Line A,17,Coiling,98792
+Line 2,A(3X2),Line B,17,Coiling,98335
+Line 2,A(3X2),Line A,18,Sealing,83547
+Line 2,A(3X2),Line B,18,Sealing,
+Line 2,A(3X2),Line A,19,Final Inspection,83814
+Line 2,A(3X2),Line B,19,Final Inspection,
+Line 2,A(3X2),Line A,20,Packing,41967
+Line 2,A(3X2),Line B,20,Packing,
+Line 2,A(3X2),Line A,21,Vacuum Chamber,
+Line 2,A(3X2),Line B,21,Vacuum Chamber,
+Line 2,A(3X2),Line A,22,Rolling Blood Filter,
+Line 2,A(3X2),Line B,22,Rolling Blood Filter,
+Line 2,A(3X2),Line A,23,Inspect 1st Station,
+Line 2,A(3X2),Line B,23,Inspect 1st Station,
+Line 2,A(3X2),Line A,24,Inspect 2st Station,
+Line 2,A(3X2),Line B,24,Inspect 2st Station,
+Line 2,A(3X2),Line A,25,Additional,98030
+Line 2,A(3X2),Line B,25,Additional,98088
+Line 2,A(3X2),Line A,26,Additional,98627
+Line 2,A(3X2),Line B,26,Additional,
+Line 2,A(3X2),Line A,27,Material Handle,98635
+Line 2,A(3X2),Line B,27,Material Handle,
+Line 2,A(3X2),Line A,28,Sub-Leader Line,92855
+Line 2,A(3X2),Line B,28,Sub-Leader Line,83452
+Line 2,A(3X2),Line A,29,Leader,
+Line 2,A(3X2),Line B,29,Leader,
+Line 2,A(3X2),Line A,30,Supervisor,
+Line 2,A(3X2),Line B,30,Supervisor,
+Line 3,A(3X2),Line A,1,Assembly SP,98312
+Line 3,A(3X2),Line B,1,Assembly SP,98257
+Line 3,A(3X2),Line A,2,Assembly SP,98283
+Line 3,A(3X2),Line B,2,Assembly SP,98080
+Line 3,A(3X2),Line A,3,Assembly Pump Stopper,98515
+Line 3,A(3X2),Line B,3,Assembly Pump Stopper,98205
+Line 3,A(3X2),Line A,4,Assembly Pump Stopper,97640
+Line 3,A(3X2),Line B,4,Assembly Pump Stopper,82413
+Line 3,A(3X2),Line A,5,Assembly Needle,98504
+Line 3,A(3X2),Line B,5,Assembly Needle,98043
+Line 3,A(3X2),Line A,6,Assembly Chamber,97206
+Line 3,A(3X2),Line B,6,Assembly Chamber,97480
+Line 3,A(3X2),Line A,7,Assembly Chamber,96982
+Line 3,A(3X2),Line B,7,Assembly Chamber,97427
+Line 3,A(3X2),Line A,8,Assembly Chamber,83906
+Line 3,A(3X2),Line B,8,Assembly Chamber,82247
+Line 3,A(3X2),Line A,9,Assembly Chamber,
+Line 3,A(3X2),Line B,9,Assembly Chamber,
+Line 3,A(3X2),Line A,10,1 st Inspection,97135
+Line 3,A(3X2),Line B,10,1 st Inspection,97508
+Line 3,A(3X2),Line A,11,Assembly DPM,
+Line 3,A(3X2),Line B,11,Assembly DPM,
+Line 3,A(3X2),Line A,12,2nd Inspection,98763
+Line 3,A(3X2),Line B,12,2nd Inspection,97647
+Line 3,A(3X2),Line A,13,Coiling,83201
+Line 3,A(3X2),Line B,13,Coiling,82379
+Line 3,A(3X2),Line A,14,Coiling,98143
+Line 3,A(3X2),Line B,14,Coiling,83775
+Line 3,A(3X2),Line A,15,Coiling,97853
+Line 3,A(3X2),Line B,15,Coiling,83849
+Line 3,A(3X2),Line A,16,Coiling,98990
+Line 3,A(3X2),Line B,16,Coiling,98799
+Line 3,A(3X2),Line A,17,Coiling,98830
+Line 3,A(3X2),Line B,17,Coiling,98313
+Line 3,A(3X2),Line A,18,Sealing,83025
+Line 3,A(3X2),Line B,18,Sealing,
+Line 3,A(3X2),Line A,19,Final Inspection,82646
+Line 3,A(3X2),Line B,19,Final Inspection,
+Line 3,A(3X2),Line A,20,Packing,41568
+Line 3,A(3X2),Line B,20,Packing,41684
+Line 3,A(3X2),Line A,21,Vacuum Chamber,
+Line 3,A(3X2),Line B,21,Vacuum Chamber,
+Line 3,A(3X2),Line A,22,Rolling Blood Filter,
+Line 3,A(3X2),Line B,22,Rolling Blood Filter,
+Line 3,A(3X2),Line A,23,Inspect 1st Station,
+Line 3,A(3X2),Line B,23,Inspect 1st Station,
+Line 3,A(3X2),Line A,24,Inspect 2st Station,
+Line 3,A(3X2),Line B,24,Inspect 2st Station,
+Line 3,A(3X2),Line A,25,Additional,97512
+Line 3,A(3X2),Line B,25,Additional,98779
+Line 3,A(3X2),Line A,26,Additional,
+Line 3,A(3X2),Line B,26,Additional,98117
+Line 3,A(3X2),Line A,27,Material Handle,98658
+Line 3,A(3X2),Line B,27,Material Handle,
+Line 3,A(3X2),Line A,28,Sub-Leader Line,81997
+Line 3,A(3X2),Line B,28,Sub-Leader Line,91834
+Line 3,A(3X2),Line A,29,Leader,88824
+Line 3,A(3X2),Line B,29,Leader,
+Line 3,A(3X2),Line A,30,Supervisor,81267
+Line 3,A(3X2),Line B,30,Supervisor,
+Line 1,B(3X2),Line A,1,Assembly SP,98831
+Line 1,B(3X2),Line B,1,Assembly SP,98731
+Line 1,B(3X2),Line A,2,Assembly SP,98666
+Line 1,B(3X2),Line B,2,Assembly SP,98993
+Line 1,B(3X2),Line A,3,Assembly Pump Stopper,98321
+Line 1,B(3X2),Line B,3,Assembly Pump Stopper,98749
+Line 1,B(3X2),Line A,4,Assembly Pump Stopper,98183
+Line 1,B(3X2),Line B,4,Assembly Pump Stopper,98023
+Line 1,B(3X2),Line A,5,Assembly Needle,98663
+Line 1,B(3X2),Line B,5,Assembly Needle,98900
+Line 1,B(3X2),Line A,6,Assembly Chamber,98012
+Line 1,B(3X2),Line B,6,Assembly Chamber,98375
+Line 1,B(3X2),Line A,7,Assembly Chamber,98662
+Line 1,B(3X2),Line B,7,Assembly Chamber,98788
+Line 1,B(3X2),Line A,8,Assembly Chamber,98891
+Line 1,B(3X2),Line B,8,Assembly Chamber,98831
+Line 1,B(3X2),Line A,9,Assembly Chamber,
+Line 1,B(3X2),Line B,9,Assembly Chamber,
+Line 1,B(3X2),Line A,10,1 st Inspection,98492
+Line 1,B(3X2),Line B,10,1 st Inspection,
+Line 1,B(3X2),Line A,11,Assembly DPM,
+Line 1,B(3X2),Line B,11,Assembly DPM,
+Line 1,B(3X2),Line A,12,2nd Inspection,98943
+Line 1,B(3X2),Line B,12,2nd Inspection,98957
+Line 1,B(3X2),Line A,13,Coiling,98565
+Line 1,B(3X2),Line B,13,Coiling,98522
+Line 1,B(3X2),Line A,14,Coiling,98310
+Line 1,B(3X2),Line B,14,Coiling,98168
+Line 1,B(3X2),Line A,15,Coiling,98142
+Line 1,B(3X2),Line B,15,Coiling,98810
+Line 1,B(3X2),Line A,16,Coiling,98165
+Line 1,B(3X2),Line B,16,Coiling,98875
+Line 1,B(3X2),Line A,17,Coiling,83265
+Line 1,B(3X2),Line B,17,Coiling,98050
+Line 1,B(3X2),Line A,18,Sealing,98818
+Line 1,B(3X2),Line B,18,Sealing,
+Line 1,B(3X2),Line A,19,Final Inspection,98022
+Line 1,B(3X2),Line B,19,Final Inspection,
+Line 1,B(3X2),Line A,20,Packing,41317
+Line 1,B(3X2),Line B,20,Packing,
+Line 1,B(3X2),Line A,21,Additional,98219
+Line 1,B(3X2),Line B,21,Additional,98984
+Line 1,B(3X2),Line A,22,Additional,98184
+Line 1,B(3X2),Line B,22,Additional,98201
+Line 1,B(3X2),Line A,23,Material Handle,98794
+Line 1,B(3X2),Line B,23,Material Handle,
+Line 1,B(3X2),Line A,24,Sub-Leader Line,82205
+Line 1,B(3X2),Line B,24,Sub-Leader Line,83204
+Line 1,B(3X2),Line A,25,Leader,
+Line 1,B(3X2),Line B,25,Leader,
+Line 1,B(3X2),Line A,26,Supervisor,
+Line 1,B(3X2),Line B,26,Supervisor,
+Line 2,B(3X2),Line A,1,Assembly SP,98862
+Line 2,B(3X2),Line B,1,Assembly SP,98795
+Line 2,B(3X2),Line A,2,Assembly SP,97638
+Line 2,B(3X2),Line B,2,Assembly SP,98412
+Line 2,B(3X2),Line A,3,Assembly Pump Stopper,98501
+Line 2,B(3X2),Line B,3,Assembly Pump Stopper,98961
+Line 2,B(3X2),Line A,4,Assembly Pump Stopper,98917
+Line 2,B(3X2),Line B,4,Assembly Pump Stopper,98289
+Line 2,B(3X2),Line A,5,Assembly Needle,97639
+Line 2,B(3X2),Line B,5,Assembly Needle,98766
+Line 2,B(3X2),Line A,6,Assembly Chamber,97452
+Line 2,B(3X2),Line B,6,Assembly Chamber,97983
+Line 2,B(3X2),Line A,7,Assembly Chamber,98004
+Line 2,B(3X2),Line B,7,Assembly Chamber,97695
+Line 2,B(3X2),Line A,8,Assembly Chamber,98371
+Line 2,B(3X2),Line B,8,Assembly Chamber,97668
+Line 2,B(3X2),Line A,9,Assembly Chamber,
+Line 2,B(3X2),Line B,9,Assembly Chamber,
+Line 2,B(3X2),Line A,10,1 st Inspection,97115
+Line 2,B(3X2),Line B,10,1 st Inspection,98352
+Line 2,B(3X2),Line A,11,Assembly DPM,
+Line 2,B(3X2),Line B,11,Assembly DPM,
+Line 2,B(3X2),Line A,12,2nd Inspection,82600
+Line 2,B(3X2),Line B,12,2nd Inspection,
+Line 2,B(3X2),Line A,13,Coiling,98812
+Line 2,B(3X2),Line B,13,Coiling,82369
+Line 2,B(3X2),Line A,14,Coiling,83392
+Line 2,B(3X2),Line B,14,Coiling,96804
+Line 2,B(3X2),Line A,15,Coiling,96900
+Line 2,B(3X2),Line B,15,Coiling,97713
+Line 2,B(3X2),Line A,16,Coiling,98861
+Line 2,B(3X2),Line B,16,Coiling,83853
+Line 2,B(3X2),Line A,17,Coiling,97389
+Line 2,B(3X2),Line B,17,Coiling,83808
+Line 2,B(3X2),Line A,18,Sealing,83322
+Line 2,B(3X2),Line B,18,Sealing,
+Line 2,B(3X2),Line A,19,Final Inspection,83837
+Line 2,B(3X2),Line B,19,Final Inspection,
+Line 2,B(3X2),Line A,20,Packing,41320
+Line 2,B(3X2),Line B,20,Packing,
+Line 2,B(3X2),Line A,21,Vacuum Chamber,
+Line 2,B(3X2),Line B,21,Vacuum Chamber,
+Line 2,B(3X2),Line A,22,Rolling Blood Filter,
+Line 2,B(3X2),Line B,22,Rolling Blood Filter,
+Line 2,B(3X2),Line A,23,Inspect 1st Station,
+Line 2,B(3X2),Line B,23,Inspect 1st Station,
+Line 2,B(3X2),Line A,24,Inspect 2st Station,
+Line 2,B(3X2),Line B,24,Inspect 2st Station,
+Line 2,B(3X2),Line A,25,Additional,98783
+Line 2,B(3X2),Line B,25,Additional,98518
+Line 2,B(3X2),Line A,26,Additional,98854
+Line 2,B(3X2),Line B,26,Additional,
+Line 2,B(3X2),Line A,27,Material Handle,98946
+Line 2,B(3X2),Line B,27,Material Handle,
+Line 2,B(3X2),Line A,28,Sub-Leader Line,83632
+Line 2,B(3X2),Line B,28,Sub-Leader Line,83565
+Line 2,B(3X2),Line A,29,Leader,
+Line 2,B(3X2),Line B,29,Leader,
+Line 2,B(3X2),Line A,30,Supervisor,82370
+Line 2,B(3X2),Line B,30,Supervisor,
+Line 3,B(3X2),Line A,1,Assembly SP,98098
+Line 3,B(3X2),Line B,1,Assembly SP,97360
+Line 3,B(3X2),Line A,2,Assembly SP,97085
+Line 3,B(3X2),Line B,2,Assembly SP,97761
+Line 3,B(3X2),Line A,3,Assembly Pump Stopper,98982
+Line 3,B(3X2),Line B,3,Assembly Pump Stopper,98776
+Line 3,B(3X2),Line A,4,Assembly Pump Stopper,97709
+Line 3,B(3X2),Line B,4,Assembly Pump Stopper,97985
+Line 3,B(3X2),Line A,5,Assembly Needle,98292
+Line 3,B(3X2),Line B,5,Assembly Needle,98152
+Line 3,B(3X2),Line A,6,Assembly Chamber,97578
+Line 3,B(3X2),Line B,6,Assembly Chamber,97136
+Line 3,B(3X2),Line A,7,Assembly Chamber,97431
+Line 3,B(3X2),Line B,7,Assembly Chamber,97736
+Line 3,B(3X2),Line A,8,Assembly Chamber,98977
+Line 3,B(3X2),Line B,8,Assembly Chamber,98357
+Line 3,B(3X2),Line A,9,Assembly Chamber,
+Line 3,B(3X2),Line B,9,Assembly Chamber,
+Line 3,B(3X2),Line A,10,1 st Inspection,98837
+Line 3,B(3X2),Line B,10,1 st Inspection,97791
+Line 3,B(3X2),Line A,11,Assembly DPM,
+Line 3,B(3X2),Line B,11,Assembly DPM,
+Line 3,B(3X2),Line A,12,2nd Inspection,98584
+Line 3,B(3X2),Line B,12,2nd Inspection,98376
+Line 3,B(3X2),Line A,13,Coiling,82294
+Line 3,B(3X2),Line B,13,Coiling,82771
+Line 3,B(3X2),Line A,14,Coiling,83164
+Line 3,B(3X2),Line B,14,Coiling,82931
+Line 3,B(3X2),Line A,15,Coiling,98778
+Line 3,B(3X2),Line B,15,Coiling,98883
+Line 3,B(3X2),Line A,16,Coiling,98516
+Line 3,B(3X2),Line B,16,Coiling,98477
+Line 3,B(3X2),Line A,17,Coiling,98781
+Line 3,B(3X2),Line B,17,Coiling,98784
+Line 3,B(3X2),Line A,18,Sealing,83655
+Line 3,B(3X2),Line B,18,Sealing,
+Line 3,B(3X2),Line A,19,Final Inspection,83300
+Line 3,B(3X2),Line B,19,Final Inspection,
+Line 3,B(3X2),Line A,20,Packing,41518
+Line 3,B(3X2),Line B,20,Packing,41716
+Line 3,B(3X2),Line A,21,Vacuum Chamber,
+Line 3,B(3X2),Line B,21,Vacuum Chamber,
+Line 3,B(3X2),Line A,22,Rolling Blood Filter,
+Line 3,B(3X2),Line B,22,Rolling Blood Filter,
+Line 3,B(3X2),Line A,23,Inspect 1st Station,
+Line 3,B(3X2),Line B,23,Inspect 1st Station,
+Line 3,B(3X2),Line A,24,Inspect 2st Station,
+Line 3,B(3X2),Line B,24,Inspect 2st Station,
+Line 3,B(3X2),Line A,25,Additional,98838
+Line 3,B(3X2),Line B,25,Additional,98066
+Line 3,B(3X2),Line A,26,Additional,97152
+Line 3,B(3X2),Line B,26,Additional,98821
+Line 3,B(3X2),Line A,27,Material Handle,98483
+Line 3,B(3X2),Line B,27,Material Handle,
+Line 3,B(3X2),Line A,28,Sub-Leader Line,98505
+Line 3,B(3X2),Line B,28,Sub-Leader Line,82016
+Line 3,B(3X2),Line A,29,Leader,80344
+Line 3,B(3X2),Line B,29,Leader,
+Line 3,B(3X2),Line A,30,Supervisor,82370
+Line 3,B(3X2),Line B,30,Supervisor,
+Line 1,C(3X2),Line A,1,Assembly SP,98331
+Line 1,C(3X2),Line B,1,Assembly SP,98195
+Line 1,C(3X2),Line A,2,Assembly SP,98083
+Line 1,C(3X2),Line B,2,Assembly SP,98954
+Line 1,C(3X2),Line A,3,Assembly Pump Stopper,98157
+Line 1,C(3X2),Line B,3,Assembly Pump Stopper,98904
+Line 1,C(3X2),Line A,4,Assembly Pump Stopper,98807
+Line 1,C(3X2),Line B,4,Assembly Pump Stopper,98287
+Line 1,C(3X2),Line A,5,Assembly Needle,98733
+Line 1,C(3X2),Line B,5,Assembly Needle,98844
+Line 1,C(3X2),Line A,6,Assembly Chamber,83515
+Line 1,C(3X2),Line B,6,Assembly Chamber,98498
+Line 1,C(3X2),Line A,7,Assembly Chamber,98744
+Line 1,C(3X2),Line B,7,Assembly Chamber,98558
+Line 1,C(3X2),Line A,8,Assembly Chamber,98055
+Line 1,C(3X2),Line B,8,Assembly Chamber,98845
+Line 1,C(3X2),Line A,9,Assembly Chamber,
+Line 1,C(3X2),Line B,9,Assembly Chamber,
+Line 1,C(3X2),Line A,10,1 st Inspection,98979
+Line 1,C(3X2),Line B,10,1 st Inspection,98756
+Line 1,C(3X2),Line A,11,Assembly DPM,
+Line 1,C(3X2),Line B,11,Assembly DPM,
+Line 1,C(3X2),Line A,12,2nd Inspection,83584
+Line 1,C(3X2),Line B,12,2nd Inspection,97400
+Line 1,C(3X2),Line A,13,Coiling,82210
+Line 1,C(3X2),Line B,13,Coiling,83259
+Line 1,C(3X2),Line A,14,Coiling,98981
+Line 1,C(3X2),Line B,14,Coiling,82550
+Line 1,C(3X2),Line A,15,Coiling,98791
+Line 1,C(3X2),Line B,15,Coiling,98921
+Line 1,C(3X2),Line A,16,Coiling,83828
+Line 1,C(3X2),Line B,16,Coiling,83844
+Line 1,C(3X2),Line A,17,Coiling,98472
+Line 1,C(3X2),Line B,17,Coiling,98049
+Line 1,C(3X2),Line A,18,Sealing,83850
+Line 1,C(3X2),Line B,18,Sealing,
+Line 1,C(3X2),Line A,19,Final Inspection,82410
+Line 1,C(3X2),Line B,19,Final Inspection,
+Line 1,C(3X2),Line A,20,Packing,41887
+Line 1,C(3X2),Line B,20,Packing,
+Line 1,C(3X2),Line A,21,Additional,
+Line 1,C(3X2),Line B,21,Additional,98840
+Line 1,C(3X2),Line A,22,Additional,98896
+Line 1,C(3X2),Line B,22,Additional,98065
+Line 1,C(3X2),Line A,23,Material Handle,98039
+Line 1,C(3X2),Line B,23,Material Handle,
+Line 1,C(3X2),Line A,24,Sub-Leader Line,83615
+Line 1,C(3X2),Line B,24,Sub-Leader Line,83744
+Line 1,C(3X2),Line A,25,Leader,
+Line 1,C(3X2),Line B,25,Leader,
+Line 1,C(3X2),Line A,26,Supervisor,
+Line 1,C(3X2),Line B,26,Supervisor,
+Line 2,C(3X2),Line A,1,Assembly SP,97838
+Line 2,C(3X2),Line B,1,Assembly SP,98002
+Line 2,C(3X2),Line A,2,Assembly SP,97107
+Line 2,C(3X2),Line B,2,Assembly SP,97967
+Line 2,C(3X2),Line A,3,Assembly Pump Stopper,98330
+Line 2,C(3X2),Line B,3,Assembly Pump Stopper,98011
+Line 2,C(3X2),Line A,4,Assembly Pump Stopper,98684
+Line 2,C(3X2),Line B,4,Assembly Pump Stopper,96502
+Line 2,C(3X2),Line A,5,Assembly Needle,98212
+Line 2,C(3X2),Line B,5,Assembly Needle,98502
+Line 2,C(3X2),Line A,6,Assembly Chamber,98151
+Line 2,C(3X2),Line B,6,Assembly Chamber,98987
+Line 2,C(3X2),Line A,7,Assembly Chamber,98764
+Line 2,C(3X2),Line B,7,Assembly Chamber,97279
+Line 2,C(3X2),Line A,8,Assembly Chamber,96898
+Line 2,C(3X2),Line B,8,Assembly Chamber,81178
+Line 2,C(3X2),Line A,9,Assembly Chamber,
+Line 2,C(3X2),Line B,9,Assembly Chamber,
+Line 2,C(3X2),Line A,10,1 st Inspection,97922
+Line 2,C(3X2),Line B,10,1 st Inspection,98316
+Line 2,C(3X2),Line A,11,Assembly DPM,
+Line 2,C(3X2),Line B,11,Assembly DPM,
+Line 2,C(3X2),Line A,12,2nd Inspection,98526
+Line 2,C(3X2),Line B,12,2nd Inspection,98285
+Line 2,C(3X2),Line A,13,Coiling,83264
+Line 2,C(3X2),Line B,13,Coiling,82185
+Line 2,C(3X2),Line A,14,Coiling,98956
+Line 2,C(3X2),Line B,14,Coiling,98851
+Line 2,C(3X2),Line A,15,Coiling,98657
+Line 2,C(3X2),Line B,15,Coiling,98405
+Line 2,C(3X2),Line A,16,Coiling,98091
+Line 2,C(3X2),Line B,16,Coiling,82948
+Line 2,C(3X2),Line A,17,Coiling,98016
+Line 2,C(3X2),Line B,17,Coiling,83645
+Line 2,C(3X2),Line A,18,Sealing,83045
+Line 2,C(3X2),Line B,18,Sealing,
+Line 2,C(3X2),Line A,19,Final Inspection,83864
+Line 2,C(3X2),Line B,19,Final Inspection,
+Line 2,C(3X2),Line A,20,Packing,41405
+Line 2,C(3X2),Line B,20,Packing,
+Line 2,C(3X2),Line A,21,Vacuum Chamber,
+Line 2,C(3X2),Line B,21,Vacuum Chamber,
+Line 2,C(3X2),Line A,22,Rolling Blood Filter,
+Line 2,C(3X2),Line B,22,Rolling Blood Filter,
+Line 2,C(3X2),Line A,23,Inspect 1st Station,
+Line 2,C(3X2),Line B,23,Inspect 1st Station,
+Line 2,C(3X2),Line A,24,Inspect 2st Station,
+Line 2,C(3X2),Line B,24,Inspect 2st Station,
+Line 2,C(3X2),Line A,25,Additional,98911
+Line 2,C(3X2),Line B,25,Additional,98816
+Line 2,C(3X2),Line A,26,Additional,98111
+Line 2,C(3X2),Line B,26,Additional,
+Line 2,C(3X2),Line A,27,Material Handle,98860
+Line 2,C(3X2),Line B,27,Material Handle,
+Line 2,C(3X2),Line A,28,Sub-Leader Line,98156
+Line 2,C(3X2),Line B,28,Sub-Leader Line,83555
+Line 2,C(3X2),Line A,29,Leader,
+Line 2,C(3X2),Line B,29,Leader,
+Line 2,C(3X2),Line A,30,Supervisor,82628
+Line 2,C(3X2),Line B,30,Supervisor,
+Line 3,C(3X2),Line A,1,Assembly SP,97958
+Line 3,C(3X2),Line B,1,Assembly SP,97731
+Line 3,C(3X2),Line A,2,Assembly SP,98116
+Line 3,C(3X2),Line B,2,Assembly SP,98158
+Line 3,C(3X2),Line A,3,Assembly Pump Stopper,97445
+Line 3,C(3X2),Line B,3,Assembly Pump Stopper,97311
+Line 3,C(3X2),Line A,4,Assembly Pump Stopper,97660
+Line 3,C(3X2),Line B,4,Assembly Pump Stopper,97214
+Line 3,C(3X2),Line A,5,Assembly Needle,97203
+Line 3,C(3X2),Line B,5,Assembly Needle,98841
+Line 3,C(3X2),Line A,6,Assembly Chamber,97123
+Line 3,C(3X2),Line B,6,Assembly Chamber,97195
+Line 3,C(3X2),Line A,7,Assembly Chamber,98789
+Line 3,C(3X2),Line B,7,Assembly Chamber,98566
+Line 3,C(3X2),Line A,8,Assembly Chamber,
+Line 3,C(3X2),Line B,8,Assembly Chamber,81798
+Line 3,C(3X2),Line A,9,Assembly Chamber,
+Line 3,C(3X2),Line B,9,Assembly Chamber,
+Line 3,C(3X2),Line A,10,1 st Inspection,98761
+Line 3,C(3X2),Line B,10,1 st Inspection,97787
+Line 3,C(3X2),Line A,11,Assembly DPM,
+Line 3,C(3X2),Line B,11,Assembly DPM,
+Line 3,C(3X2),Line A,12,2nd Inspection,82949
+Line 3,C(3X2),Line B,12,2nd Inspection,98752
+Line 3,C(3X2),Line A,13,Coiling,83450
+Line 3,C(3X2),Line B,13,Coiling,
+Line 3,C(3X2),Line A,14,Coiling,81319
+Line 3,C(3X2),Line B,14,Coiling,96015
+Line 3,C(3X2),Line A,15,Coiling,82382
+Line 3,C(3X2),Line B,15,Coiling,98797
+Line 3,C(3X2),Line A,16,Coiling,98835
+Line 3,C(3X2),Line B,16,Coiling,98392
+Line 3,C(3X2),Line A,17,Coiling,83210
+Line 3,C(3X2),Line B,17,Coiling,98170
+Line 3,C(3X2),Line A,18,Sealing,83215
+Line 3,C(3X2),Line B,18,Sealing,
+Line 3,C(3X2),Line A,19,Final Inspection,82177
+Line 3,C(3X2),Line B,19,Final Inspection,
+Line 3,C(3X2),Line A,20,Packing,41417
+Line 3,C(3X2),Line B,20,Packing,41472
+Line 3,C(3X2),Line A,21,Vacuum Chamber,
+Line 3,C(3X2),Line B,21,Vacuum Chamber,
+Line 3,C(3X2),Line A,22,Rolling Blood Filter,
+Line 3,C(3X2),Line B,22,Rolling Blood Filter,
+Line 3,C(3X2),Line A,23,Inspect 1st Station,
+Line 3,C(3X2),Line B,23,Inspect 1st Station,
+Line 3,C(3X2),Line A,24,Inspect 2st Station,
+Line 3,C(3X2),Line B,24,Inspect 2st Station,
+Line 3,C(3X2),Line A,25,Additional,98041
+Line 3,C(3X2),Line B,25,Additional,98736
+Line 3,C(3X2),Line A,26,Additional,
+Line 3,C(3X2),Line B,26,Additional,98122
+Line 3,C(3X2),Line A,27,Material Handle,96337
+Line 3,C(3X2),Line B,27,Material Handle,
+Line 3,C(3X2),Line A,28,Sub-Leader Line,83955
+Line 3,C(3X2),Line B,28,Sub-Leader Line,83129
+Line 3,C(3X2),Line A,29,Leader,81876
+Line 3,C(3X2),Line B,29,Leader,
+Line 3,C(3X2),Line A,30,Supervisor,82628
+Line 3,C(3X2),Line B,30,Supervisor,

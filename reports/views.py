@@ -8,6 +8,7 @@ from django.utils import timezone
 from accounts.audit import log
 from accounts.decorators import trainer_required
 
+from .insights import hitung_insight
 from .services import build_pdf, build_xlsx, parse_periode, rekap_rows
 
 CONTENT_TYPES = {
@@ -63,7 +64,8 @@ def unduh(request):
     if not per or not rows:
         return redirect("reports:ekspor")
     judul = f"Rekapitulasi Training {'Harian' if jenis == 'harian' else 'Bulanan'} — {per[2]}"
-    data = build_xlsx(rows, judul) if fmt == "xlsx" else build_pdf(rows, judul)
+    ringkasan = hitung_insight(per[0], per[1])["narasi"]
+    data = build_xlsx(rows, judul, ringkasan) if fmt == "xlsx" else build_pdf(rows, judul, ringkasan)
     name = _filename(jenis, per[2], fmt)
     resp = HttpResponse(data, content_type=CONTENT_TYPES[fmt])
     resp["Content-Disposition"] = f'attachment; filename="{name}"'

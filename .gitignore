@@ -10,3 +10,9 @@ logs/
 ml_models/
 # Playwright CLI output (may contain credentials)
 .playwright-cli/
+
+# Model ML hasil latih (dibuat ulang dengan: python manage.py latih_model_header)
+ai_parser/ml/artefak/*.joblib
+
+# Dataset sintetis hasil generator (dibuat ulang dengan: python manage.py buat_capaian_sintetis)
+training/artefak/
